@@ -1,0 +1,199 @@
+* { box-sizing:border-box; }
+
+body 
+{
+    margin:0;
+    width: 100%;
+    height:100vh;
+    display:flex;
+    align-items:flex-start;
+    flex-direction:column;
+    background-color:none;
+}
+
+main
+{
+    width:50%;
+    margin-top:60px;
+    display: flex;
+    overflow:hidden;
+    align-items: center;
+    border-radius: 50px;
+    border: 2px solid;
+    margin-left: 325px;
+    flex-direction: column;
+    background-color: rgb(110, 158, 246);
+}
+
+#head
+{ 
+    padding:0;
+    color:black;
+    margin-top:60px;
+    font-family:Courier;
+    text-align: center; 
+    background-color:rgb(110, 158, 246);
+}
+
+#form
+{
+    padding:0;
+    display:flex;
+    align-items: center;
+    padding-bottom: 50px;
+    flex-direction: column;
+    background-color:rgb(110, 158, 246);
+}
+
+form 
+{ 
+    width:60%;
+    padding:0;
+    margin-top:40px;
+    font-family: Courier;
+}
+
+#forgot form
+{
+    width:100%;
+    padding:10px;
+    display: flex;
+    margin-top:20px;
+    font-family: Courier;
+    flex-direction: column;
+    align-items:center;
+}
+
+#row1, #row2
+{
+    gap:50px;
+    width:100%;
+    display:flex;
+    text-align: center;
+    justify-content:space-evenly;
+}
+
+.form-row
+{
+    gap: 8px;
+    width: 100%;
+    display:flex;
+    margin-bottom: 20px;
+    align-items: center;
+    white-space: nowrap;
+    justify-content: space-between;
+}
+
+input[type="text"], input[type="password"], input[type="email"]
+{
+    margin:0;
+    width:100%;
+    padding:15px 30px;
+    margin-bottom:20px;
+    border-radius:20px;
+    border:2px solid;
+}
+
+input[type=checkbox]
+{
+    cursor:pointer;
+    border-radius:0;
+    margin-right:5px;
+}
+
+input:focus { border-color: #6c8ee0;}
+
+button
+{
+    width:40%;
+    margin:4px;
+    padding:12px;
+    margin-top:40px;
+    cursor:pointer;
+    border-radius:30px;
+    font-size:medium;
+    border: 2px solid;
+    background-color:lemonchiffon;
+}
+
+button:hover
+{
+    font-size: larger;
+    background-color:rgb(230, 207, 148);
+}
+
+
+@media(max-width: 768px)
+{
+    .page
+    {
+        grid-template-columns: 1fr;
+        grid-template-rows: 80px auto 1fr;
+    }
+
+    main
+    {
+        width: 85%;
+        margin-top: 30px;
+    }
+    
+    nav 
+    {
+        grid-column: 1;
+        grid-row: 2;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav ul 
+    {
+        margin-top: 0;
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    nav ul li 
+    {
+        width: auto;
+        flex: 1 1 auto;
+        border: 1px solid;
+    }
+
+    header 
+    {
+        grid-row: 1;
+        grid-column: 1;
+        justify-content: center;
+        padding-right: 0;
+    }
+
+    #logout, #trade, #order
+    {
+        width:auto;
+        margin: 15px auto;
+        align-self: center;
+    }
+
+    input[type=text], input[type="password"], input[type="email"]
+    { width:100%; padding:15px 30px; }
+
+    button { width:40%; }
+}
+
+@media (max-width: 480px)
+{
+    main 
+    {
+        width: 95%;
+        border-radius: 25px;
+    }
+    
+    #head h1 { font-size: 1.4rem; }
+    
+    input[type=text], input[type="password"], input[type="email"] 
+    { padding: 14px; margin-bottom: 14px; }
+    
+    button { width: 60%; margin-top:30px; }
+}

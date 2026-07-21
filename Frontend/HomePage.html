@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="stylesheet" href="HomePage.css" type="text/css">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+    </head>
+    <body>
+        <div class="page">
+            <header>
+                <h1 id="greet">Welcome</h1> 
+                <button id="logout" type="button">Log Out</button>
+            </header>
+            <div class="nav-wrapper">
+                <div class="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <nav class="nav-menu">
+                    <ul>
+                        <li><a href="DashBoard.asp">DashBoard</a></li>
+                        <li><a href="BacktestReport.asp">Backtest Report</a></li>
+                        <li><a href="ConfigureStrategy.asp">Configure Strategy</a></li>
+                        <li><a href="SetRiskParameters.asp">Set Risk Parameters</a></li>
+                        <li><a href="TrackOrderStatus.asp">Track Order Status</a></li>
+                        <li><a href="TradeHistory.asp">Trade History</a></li>
+                    </ul>
+                </nav>
+            </div>
+            <div id="button">
+                <button id="trade" type="button">Start/Stop Trade</button>
+                <button id="order" type="button" onclick="PlaceOrder()">Place Order</button>
+            </div>
+        </div>
+
+        <!-- The Modal (Hidden by default) -->
+        <div id="myModal" class="modal">
+            <div class="modal-content">
+                <h2>Place Order</h2>
+                <div>
+                    <label for="symbol">Symbol *<input type="text" name="symbol" id="symbol" placeholder="Enter Symbol (e.g., WTL)"></label>
+                    <label>Order Type<button type="button" class="order-type" id="buyBtn">BUY</button>
+                    <button type="button" class="order-type" id="sellBtn">SELL</button></label>
+                    <label for="volume">Volume (Shares) *<input type="number" name="volume" id="volume" placeholder="Enter Shares"></input></label>
+                </div>
+                <div>
+                    <label>Order Type<button type="button" class="order-type" id="marketBtn">Market</button>
+                    <button type="button" class="order-type" id="limitBtn">Limit</button></label>
+                    <label for="price"><span id="priceLabel">Limit Price *</span><input type="number" name="price" id="price" placeholder="Enter Limit Price"></label>
+                    <label for="curr-price">Current Price (Reference)<input id="curr-price" placeholder="Auto-filled from market"></label>
+                </div>
+                <div>
+                    <h3>Order Summary</h3>
+                    <ul style="list-style-type: none;">
+                        <li>Action:<span id="summaryAction">-</span></li>
+                        <li>Symbol:<span id="summarySymbol">-</span></li>
+                        <li>Volume:<span id="summaryVolume">-</span></li>
+                        <li>Type:<span id="summaryType">-</span></li>
+                    </ul>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="Cancel()">Cancel Order</button>
+                    <button type="button" onclick="Confirm()">Confirm Order</button>
+                </div>
+            </div>
+        </div>
+        <script src="HomePage.js"></script> 
+    </body>
+</html>
