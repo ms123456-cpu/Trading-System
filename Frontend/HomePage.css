@@ -74,11 +74,7 @@ ul li a { color:black; text-decoration:none; }
 nav ul li.active { background-color:lemonchiffon; }
 nav ul li:hover { background-color:lemonchiffon; }
 
-#button 
-{
-    grid-row:2;
-    grid-column:2; 
-}
+#button { margin-bottom:100px; }
 
 #logout
 { 
@@ -92,18 +88,18 @@ nav ul li:hover { background-color:lemonchiffon; }
 
 #order
 {
-    width:80%;
-    margin-top: 20px;
-    margin-left: 20px;
-    padding:10px 50px;
+    width:75%;
+    margin-top: 30px;
+    margin-left: 35px;
+    padding:10px 10px;
     align-self: center;
 }
 
 #trade
 {
-    width:80%;
-    margin-left: 20px;
-    padding:10px 50px;
+    width:75%;
+    margin-left: 35px;
+    padding:10px 10px;
     align-self: center;
 }
 
@@ -117,11 +113,7 @@ button
     background-color:lemonchiffon;
 }
 
-button:hover
-{
-    font-size: larger;
-    background-color:rgb(230, 207, 148);
-}
+button:hover {  background-color:rgb(230, 207, 148); }
 
 input
 {
@@ -148,34 +140,204 @@ input:focus { border-color: #6c8ee0;}
     background-color: rgba(0, 0, 0, 0.5);
 }
 
+
+/* ----------- PLACE ORDER MODAL -------------- */
+
 /* The box containing the text */
 .modal-content 
 {
-    margin: 5% auto; 
+    gap:0 30px;
+    width: 65%;
     padding: 10px;
+    display: grid;
+    margin: 5% auto; 
+    text-align: left;
     border: 2px solid;
-    width: 800px;
     border-radius: 10px;
-    text-align: center;
+    grid-template-columns: 1fr 1fr;
     background-color:rgb(110, 158, 246);
 }
 
 /* Action buttons */
 .modal-actions 
 {
-  margin-top: 20px;
-  display: flex;
-  justify-content: space-evenly;
+    gap:200px;
+    display: flex;
+    margin-top:0;
+    margin-bottom: 20px;
+    align-items: center;
+    justify-content: space-evenly;
 }
 
-.modal-actions button.active, button.order-type.active 
+.modal-actions button, button.order-type
 {
     color:black;
     border-color: black;
     background-color:rgb(124, 206, 124);
 }
 
-@media(max-width: 768px)
+#order:disabled
+{
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.order-left input, .order-right input { width:80%; }
+.modal-content h2, .order-summary, .modal-actions { grid-column:1/-1; text-align:center;}
+
+.order-left, .order-right 
+{
+    gap:18px;
+    display:flex;
+    flex-direction: column;
+}
+
+.order-left label, .order-right label 
+{ 
+    gap:6px;
+    display: flex;
+    flex-direction: column; 
+}
+
+.btn-group 
+{ 
+    gap:10px;
+    width:40%;
+    display:flex;
+    flex-direction: row;
+}
+
+.btn-group.chosen .order-type:not(.active)
+{
+    color: black;
+    border-color: black;
+    background-color: rgb(214, 92, 92);
+}
+
+.summary-list
+{
+    padding: 10px 0;
+    margin: 0 auto;
+    width: 200px;
+    height: 130px;
+    overflow: hidden;
+    border: 1px solid;
+    text-align: center;
+    background-color: lemonchiffon;
+}
+
+.summary-list li
+{
+    display: flex;
+    padding: 3px 0;
+}
+
+.summary-label
+{
+    width: 90px;
+    text-align: right;
+    margin-right: 10px;
+}
+
+.popup-content
+{
+    gap:0 30px;
+    width: 20%;
+    padding: 10px;
+    display: grid;
+    margin: 10% auto; 
+    text-align: center;
+    border: 2px solid;
+    border-radius: 10px;
+    background-color:rgb(110, 158, 246);
+}
+
+.popup-content button { width:30%; margin-top:10px; margin-left: 80px;}
+.popup-content .summary-list { height:160px;}
+
+
+/* --------------- DASHBOARD VIEW ------------------------- */
+
+.dashboard-main
+{
+    grid-row: 2;
+    grid-column: 2;
+    padding: 30px 40px;
+    overflow-y: auto;
+}
+
+.stat-cards
+{
+    gap: 20px;
+    display: flex;
+    margin-bottom: 30px;
+}
+
+.card
+{
+    flex: 1;
+    padding: 20px;
+    display: flex;
+    text-align: center;
+    border-radius: 10px;
+    flex-direction: column;
+    background-color: rgb(110, 158, 246);
+}
+
+.stat-label { font-size: 0.9rem; margin-bottom: 8px; }
+.stat-value { font-size: 1.6rem; font-weight: bold; }
+
+.dashboard-section { margin-bottom: 35px; }
+
+.table-wrapper { overflow-x: auto; }
+
+.trade-table
+{
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.trade-table th, .trade-table td
+{
+    padding: 10px 12px;
+    text-align: center;
+    border: 1px solid;
+}
+
+.trade-table th { background-color: rgb(110, 158, 246); }
+
+.strategy-list
+{
+    gap: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.strategy-card
+{
+    padding: 15px 20px;
+    display: flex;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgb(110, 158, 246);
+}
+
+.status-badge
+{
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    border-radius: 20px;
+    border: 1px solid black;
+}
+
+.status-running { background-color: rgb(124, 206, 124); }
+.status-stopped { background-color: rgb(214, 92, 92); }
+
+
+/* ------------ RESPONSIVE DESIGN -------------*/
+
+@media(max-width: 768px) /* ---------- TABLET VIEW --------*/
 {
     .page
     {
@@ -184,15 +346,46 @@ input:focus { border-color: #6c8ee0;}
     }
    
     header { min-height:80px; padding:10px 0;}
-    #greet { text-align: center; max-width: calc(100%-90px);}
-    
-    main { width: 85%; margin-top: 30px;}
     .nav-wrapper { grid-row: 2; grid-column: 1; }
-    
+    #greet { text-align: center; max-width: calc(100%-90px);}
     input { width:100%; padding:15px 30px; }
-    button { width:40%; }
 
-    nav 
+    .modal-actions { gap:15px; flex-wrap: wrap;}
+    .btn-group .order-type { width: auto; flex: 1; }
+    .summary-list { width:100%; padding-right:40px; height: auto; min-height: 130px;}
+    .popup-content{ width:70%;  margin: 50% auto; padding:10px; text-align:center;}
+    .popup-content button { width:20%; margin-left:150px; margin-top:20px;}
+
+    .popup-content .summary-list 
+    {
+        width: 100%;
+        min-height: 130px;
+        text-align: center;
+    }
+
+    #button
+    { 
+        width:40%;
+        margin-top:30px;
+        margin-bottom:20px;
+        margin-left:130px;
+        display:flex;
+        flex-direction:column;
+        align-items:center; 
+    }
+
+    .modal-content 
+    { 
+        gap:20px 20px; 
+        display:flex;
+        max-height:85vh;
+        overflow-y:auto;
+        grid-template-columns: 1fr;
+        flex-direction:column; 
+        align-items: center;
+    }
+
+    .nav-menu 
     {
         flex-wrap: wrap;
         flex-direction: row;
@@ -223,13 +416,6 @@ input:focus { border-color: #6c8ee0;}
         justify-content: center;
     }
 
-    #trade, #order
-    {
-        width:auto;
-        margin: 15px auto;
-        align-self: center;
-    }
-
     .hamburger
     {
         width: 28px;
@@ -252,7 +438,7 @@ input:focus { border-color: #6c8ee0;}
 
     .nav-menu
     {
-        top: auto;
+        top: 10;
         left: auto;
         width: 50%;
         z-index: 10;
@@ -262,16 +448,26 @@ input:focus { border-color: #6c8ee0;}
     }
 
     .nav-wrapper:hover .nav-menu, .nav-menu:hover { display: block; }
-    .nav-wrapper { position: static;}
+    .nav-wrapper { width:100%; position: static;}
+    .nav-menu { width:100%; }
+
+    /* DASHBOARD */
+    .dashboard-main { grid-column: 1; grid-row: 3; padding: 20px; }
+    .stat-cards { flex-direction: column; }
+    .strategy-card { flex-direction: row; align-items: flex-start; gap: 8px; }
 }
 
-@media (max-width: 480px)
+@media (max-width: 480px) /* ------------- MOBILE VIEW --------- */
 {
-    main { width: 95%;  border-radius: 25px; }
-    input { padding: 14px; margin-bottom: 14px; }
+    .summary-list { width:80%; text-align: center;}
+    .modal-actions button { width:50%; }
+    .btn-group .order-type { width: auto; flex: 1; margin-top: 0; }
+    .modal-actions {  flex-direction: column; align-items: center; }
+   
     button { width: 60%; margin-top:30px; }
-    #greet { }
-    
+    input { padding: 14px; margin-bottom: 14px; }
+    .popup-content button {width:30%; margin-left:80px;}
+
     .hamburger
     {
         width: 28px;
@@ -296,7 +492,7 @@ input:focus { border-color: #6c8ee0;}
     {
         top: auto;
         left: auto;
-        width: 50%;
+        width: 100%;
         z-index: 10;
         display: none;
         position: static;

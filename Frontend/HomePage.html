@@ -19,44 +19,124 @@
                 </div>
                 <nav class="nav-menu">
                     <ul>
-                        <li><a href="DashBoard.asp">DashBoard</a></li>
-                        <li><a href="BacktestReport.asp">Backtest Report</a></li>
-                        <li><a href="ConfigureStrategy.asp">Configure Strategy</a></li>
-                        <li><a href="SetRiskParameters.asp">Set Risk Parameters</a></li>
-                        <li><a href="TrackOrderStatus.asp">Track Order Status</a></li>
-                        <li><a href="TradeHistory.asp">Trade History</a></li>
+                        <li><a href="#" id="nav-dashboard">Dashboard</a></li>
+                        <li><a href="#">Backtest Report</a></li>
+                        <li><a href="#" id="nav-strategy">Configure Strategy</a></li>
+                        <li><a href="#">Set Risk Parameters</a></li>
+                        <li><a href="#">Track Order Status</a></li>
+                        <li><a href="#" id="nav-trade-history">Trade History</a></li>
                     </ul>
+                    <div id="button">
+                        <button id="trade" type="button">Start Trade</button>
+                        <button id="order" type="button" onclick="PlaceOrder()" disabled>Place Order</button>
+                    </div>
                 </nav>
             </div>
-            <div id="button">
-                <button id="trade" type="button">Start/Stop Trade</button>
-                <button id="order" type="button" onclick="PlaceOrder()">Place Order</button>
-            </div>
+
+             <main class="dashboard-main">
+                <div id="dashboard-view">
+                    <!-- Portfolio Summary -->
+                    <section class="stat-cards">
+                        <div class="card">
+                            <span class="stat-label">Balance</span>
+                            <span class="stat-value" id="stat-balance">$--</span>
+                        </div>
+                        <div class="card">
+                            <span class="stat-label">P&L (Today)</span>
+                            <span class="stat-value" id="stat-pnl">--</span>
+                        </div>
+                        <div class="card">
+                            <span class="stat-label">Open Holdings</span>
+                            <span class="stat-value" id="stat-holdings">--</span>
+                        </div>
+                    </section>
+
+                    <!-- Strategy Status -->
+                    <section class="dashboard-section">
+                        <h3>Strategy Status</h3>
+                        <div class="strategy-list" id="strategy-list">
+                            <!-- cards injected by JS -->
+                        </div>
+                    </section>
+
+                    <!-- Live Trade Activity -->
+                    <section class="dashboard-section" id="live-trade-section" style="display:none">
+                        <h3>Live Trade Activity</h3>
+                        <div class="table-wrapper">
+                            <table class="trade-table" id="trade-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Action</th>
+                                        <th>Volume</th>
+                                        <th>Price</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trade-table-body">
+                                    <!-- rows injected by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <!--   Trade History -->
+                <section class="dashboard-section" id="trade-history-section" style="display: none;">
+                    <h3>Trade History</h3>
+                    <div class="table-wrapper">
+                        <table class="trade-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Action</th>
+                                    <th>Volume</th>
+                                    <th>Price</th>
+                                    <th>Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
         </div>
 
         <!-- The Modal (Hidden by default) -->
         <div id="myModal" class="modal">
             <div class="modal-content">
                 <h2>Place Order</h2>
-                <div>
+                <div class="order-left">
                     <label for="symbol">Symbol *<input type="text" name="symbol" id="symbol" placeholder="Enter Symbol (e.g., WTL)"></label>
-                    <label>Order Type<button type="button" class="order-type" id="buyBtn">BUY</button>
-                    <button type="button" class="order-type" id="sellBtn">SELL</button></label>
-                    <label for="volume">Volume (Shares) *<input type="number" name="volume" id="volume" placeholder="Enter Shares"></input></label>
+                    <label>Order Type
+                        <div class="btn-group">
+                            <button type="button" class="order-type" id="buyBtn">BUY</button>
+                            <button type="button" class="order-type" id="sellBtn">SELL</button>
+                        </div>
+                    </label>
+                    <label for="volume">Quantity (Shares) *<input type="number" name="quantity" id="quantity" placeholder="Enter Shares"></input></label>
                 </div>
-                <div>
-                    <label>Order Type<button type="button" class="order-type" id="marketBtn">Market</button>
-                    <button type="button" class="order-type" id="limitBtn">Limit</button></label>
-                    <label for="price"><span id="priceLabel">Limit Price *</span><input type="number" name="price" id="price" placeholder="Enter Limit Price"></label>
+                <div class="order-right">
+                    <label>Order Type
+                        <div class="btn-group">
+                            <button type="button" class="order-type" id="marketBtn">Market</button>
+                            <button type="button" class="order-type" id="limitBtn">Limit</button>
+                        </div>
+                    </label>
+                    <label for="price"><span id="priceLabel">Limit Price *</span>
+                    <input type="number" name="price" id="price" placeholder="Enter Limit Price"></label>
                     <label for="curr-price">Current Price (Reference)<input id="curr-price" placeholder="Auto-filled from market"></label>
                 </div>
-                <div>
+                <div class="order-summary">
                     <h3>Order Summary</h3>
-                    <ul style="list-style-type: none;">
-                        <li>Action:<span id="summaryAction">-</span></li>
-                        <li>Symbol:<span id="summarySymbol">-</span></li>
-                        <li>Volume:<span id="summaryVolume">-</span></li>
-                        <li>Type:<span id="summaryType">-</span></li>
+                    <ul style="list-style-type: none;" class="summary-list">
+                        <li><span class="summary-label">Type:</span><span id="summaryType">-</span></li>
+                        <li><span class="summary-label">Action:</span><span id="summaryAction">-</span></li>
+                        <li><span class="summary-label">Symbol:</span><span id="summarySymbol">-</span></li>
+                        <li><span class="summary-label">Quantity:</span><span id="summaryQuantity">-</span></li>
+                        <li><span class="summary-label">Order Value:</span><span id="order-value">-</span></li>
                     </ul>
                 </div>
                 <div class="modal-actions">
@@ -65,6 +145,23 @@
                 </div>
             </div>
         </div>
+
+        <!--Order Confirmation pop-up-->
+        <div class="modal" id="pop-up">
+            <div class="popup-content">
+                <h2>Order Confirmation</h2>
+                <ul style="list-style-type: none;" class="summary-list">
+                    <li><span class="summary-label">Order num:</span><span id="confirmOrdernum">  -</span></li>
+                    <li><span class="summary-label">Type:</span><span id="confirmType">-</span></li>
+                    <li><span class="summary-label">Action:</span><span id="confirmAction">  -</span></li>
+                    <li><span class="summary-label">Symbol:</span><span id="confirmSymbol">  -</span></li>
+                    <li><span class="summary-label">Quantity:</span><span id="confirmQuantity">  -</span></li>
+                    <li><span class="summary-label">Order Value:</span><span id="confirmOrderValue">  -</span></li>
+                </ul>
+                <button type="button" onclick="closePopup()">OK</button>
+            </div>
+        </div>
+
         <script src="HomePage.js"></script> 
     </body>
 </html>
