@@ -114,6 +114,7 @@ button
 }
 
 button:hover {  background-color:rgb(230, 207, 148); }
+input:focus { border-color: #6c8ee0;}
 
 input
 {
@@ -124,8 +125,8 @@ input
     border:1px solid;
 }
 
-input:focus { border-color: #6c8ee0;}
 
+/* ----------- PLACE ORDER MODAL -------------- */
 
 /* Hide the modal by default */
 .modal 
@@ -140,17 +141,14 @@ input:focus { border-color: #6c8ee0;}
     background-color: rgba(0, 0, 0, 0.5);
 }
 
-
-/* ----------- PLACE ORDER MODAL -------------- */
-
 /* The box containing the text */
 .modal-content 
 {
-    gap:0 30px;
-    width: 65%;
+    gap:0 20px;
+    width: 50%;
     padding: 10px;
     display: grid;
-    margin: 5% auto; 
+    margin:5% auto; 
     text-align: left;
     border: 2px solid;
     border-radius: 10px;
@@ -163,24 +161,18 @@ input:focus { border-color: #6c8ee0;}
 {
     gap:200px;
     display: flex;
-    margin-top:0;
-    margin-bottom: 20px;
+    margin-top:10px;
+    margin-bottom: 10px;
     align-items: center;
     justify-content: space-evenly;
 }
 
-.modal-actions button, button.order-type
-{
-    color:black;
-    border-color: black;
-    background-color:rgb(124, 206, 124);
-}
+#buyBtn { background-color:rgb(124, 206, 124); }
+#sellBtn { background-color: rgb(214, 92, 92); }
 
-#order:disabled
-{
-    cursor: not-allowed;
-    opacity: 0.5;
-}
+.ordertype.active { background-color:rgb(124, 206, 124); }
+.ordertype:not(.active){ background-color: rgb(214, 92, 92); }
+#order:disabled { cursor: not-allowed; opacity: 0.5; }
 
 .order-left input, .order-right input { width:80%; }
 .modal-content h2, .order-summary, .modal-actions { grid-column:1/-1; text-align:center;}
@@ -207,12 +199,7 @@ input:focus { border-color: #6c8ee0;}
     flex-direction: row;
 }
 
-.btn-group.chosen .order-type:not(.active)
-{
-    color: black;
-    border-color: black;
-    background-color: rgb(214, 92, 92);
-}
+.btn-group.chosen {color:rgb(230, 207, 148);}
 
 .summary-list
 {

@@ -1,3 +1,4 @@
+
 let name=localStorage.getItem("username");
 document.getElementById("greet").innerText=`Welcome ${name}!`;
 
@@ -19,7 +20,7 @@ document.getElementById('limitBtn').addEventListener('click', function()
 document.getElementById('symbol').addEventListener('input', function() 
 {  this.value=this.value.toUpperCase(); updateSummary(); });
 
-document.getElementById('volume').addEventListener('input', updateSummary);
+document.getElementById('quantity').addEventListener('input', updateSummary);
 document.getElementById('price').addEventListener('input', updateSummary);
 
 
@@ -80,15 +81,9 @@ if (historyLink)
 
 /* -------------- FUNCTIONS ------------- */
 
-function back()
-{
-    window.location.href="LoginPage.html";
-}
+function back() { window.location.href="LoginPage.html"; }
 
-function PlaceOrder()
-{
-  document.getElementById("myModal").style.display = "block";
-}
+function PlaceOrder() { document.getElementById("myModal").style.display = "block"; }
 
 function saveOrder(order)
 {
@@ -97,10 +92,7 @@ function saveOrder(order)
   localStorage.setItem("orders", JSON.stringify(orders));
 }
 
-function getRealOrders()
-{
-  return JSON.parse(localStorage.getItem("orders")) || [];
-}
+function getRealOrders() { return JSON.parse(localStorage.getItem("orders")) || []; }
 
 function Confirm() 
 {
@@ -115,22 +107,20 @@ function Confirm()
   let type = document.getElementById("summaryType").innerText;
   let action = document.getElementById("summaryAction").innerText;
   let symbol = document.getElementById("summarySymbol").innerText;
-  let volume = document.getElementById("summaryVolume").innerText;
-  let sharePrice = document.getElementById("share-price").innerText;
+  let quantity = document.getElementById("summaryQuantity").innerText;
+  let orderValue = document.getElementById("order-value").innerText;
+  let price = document.getElementById("price").innerText;
 
-  let order = {
-    id: orderId, symbol: symbol, action: action, volume: volume, price: sharePrice,
-    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true }),
-    status: type === "Market" ? "Filled" : "Pending"
-  };
+  let order = { id: orderId, symbol: symbol, action: action, Quantity: quantiy, Price:price, OrderValue:orderValue, 
+  status: type === "Market" ? "Filled" : "Pending"};
   saveOrder(order);
   refreshLiveTrades();
 
   document.getElementById("confirmType").innerText = type;
   document.getElementById("confirmAction").innerText = action;
   document.getElementById("confirmSymbol").innerText = symbol;
-  document.getElementById("confirmVolume").innerText = volume;
-  document.getElementById("confirmSharePrice").innerText = sharePrice;
+  document.getElementById("confirmQuantity").innerText = quantity;
+  document.getElementById("confirmOrderValue").innerText = orderValue;
   document.getElementById("confirmOrdernum").innerText = orderId;
 
   document.getElementById("myModal").style.display = "none";
@@ -138,16 +128,9 @@ function Confirm()
   resetModal();
 }
 
-function closePopup()
-{
-  document.getElementById("pop-up").style.display="none";
-}
+function closePopup() { document.getElementById("pop-up").style.display="none"; }
 
-function Cancel() 
-{
-  document.getElementById("myModal").style.display = "none";
-  resetModal();
-}
+function Cancel() { document.getElementById("myModal").style.display = "none"; resetModal(); }
 
 function selectOrderType(clickedBtn, groupSelector) 
 {
@@ -161,7 +144,7 @@ function selectOrderType(clickedBtn, groupSelector)
 function resetModal()
 {
   document.getElementById("symbol").value = "";
-  document.getElementById("volume").value = "";
+  document.getElementById("quantity").value = "";
   document.getElementById("price").value = "";
 
   document.querySelectorAll('.order-type').forEach(btn => 
@@ -185,9 +168,9 @@ function updateSummary()
   document.getElementById("summaryType").innerText = type;
   document.getElementById("summaryAction").innerText = action;
   document.getElementById("summarySymbol").innerText = document.getElementById("symbol").value || "-";
-  document.getElementById("summaryVolume").innerText = document.getElementById("volume").value || "-";
-  document.getElementById("share-price").innerText = 
-  ((document.getElementById("volume").value)*(document.getElementById("price").value));
+  document.getElementById("summaryQuantity").innerText = document.getElementById("quantity").value || "-";
+  document.getElementById("order-value").innerText = 
+  ((document.getElementById("quantity").value)*(document.getElementById("price").value));
 }
 
 function updatePriceLabel()
@@ -197,13 +180,13 @@ function updatePriceLabel()
 
     if (document.querySelector('#marketBtn.active'))
     {
-        priceLabel.innerText = "Market Price";
-        priceInput.placeholder = "Auto-filled at execution";
+      priceLabel.innerText = "Market Price";
+      priceInput.placeholder = "Auto-filled at execution";
     }
     else
     {
-        priceLabel.innerText = "Limit Price *";
-        priceInput.placeholder = "Enter Limit Price";
+      priceLabel.innerText = "Limit Price *";
+      priceInput.placeholder = "Enter Limit Price";
     }
 }
 
@@ -214,8 +197,8 @@ function validateOrder()
   if (!document.getElementById("symbol").value.trim())
     errors.push("Symbol is required");
 
-  if (!document.getElementById("volume").value || Number(document.getElementById("volume").value) <= 0)
-    errors.push("Volume must be greater than 0");
+  if (!document.getElementById("quantity").value || Number(document.getElementById("quantity").value) <= 0)
+    errors.push("Quantity must be greater than 0");
 
   if (!document.querySelector('#buyBtn.active, #sellBtn.active'))
     errors.push("Select BUY or SELL");
@@ -267,11 +250,11 @@ function renderTradeHistory()
     row.innerHTML = `
       <td>${trade.symbol}</td>
       <td>${trade.action}</td>
-      <td>${trade.volume}</td>
+      <td>${trade.quantity}</td>
       <td>${trade.price}</td>
-      <td>${trade.time}</td>
+      <td>${trade.orderValue}</td>
       <td>${trade.status}</td>`;
-      tbody.appendChild(row);
+    tbody.appendChild(row);
   });
 }
 
@@ -289,9 +272,9 @@ function refreshLiveTrades()
     row.innerHTML = `
       <td>${trade.symbol}</td>
       <td>${trade.action}</td>
-      <td>${trade.volume}</td>
+      <td>${trade.quantity}</td>
       <td>${trade.price}</td>
-      <td>${trade.time}</td>
+      <td>${trade.orderValue}</td>
       <td>${trade.status}</td>`;
     tbody.appendChild(row);
   });
@@ -310,9 +293,9 @@ function getMockDashboardData()
   return {
     balance: 125430.50, pnl: 1284.75, holdings: 6,
     trades: [
-      { symbol: "WTL", action: "BUY", volume: 50, price: 12.35, time: "10:42 AM", status: "Filled" },
-      { symbol: "OGDC", action: "SELL", volume: 20, price: 88.10, time: "10:39 AM", status: "Filled" },
-      { symbol: "PSO", action: "BUY", volume: 15, price: 210.60, time: "10:35 AM", status: "Pending" }
+      { symbol: "WTL", action: "BUY", quantity: 50, price: 12.35, orderValue: 50*12.35, status: "Filled" },
+      { symbol: "OGDC", action: "SELL", quantity: 20, price: 88.10, orderValue: 20*88.10, status: "Filled" },
+      { symbol: "PSO", action: "BUY", quantity: 15, price: 210.60, orderValue: 15*210.60, status: "Pending" }
     ],
     strategies: [
       { name: "Momentum Breakout", status: "running", performance: "+3.2%" },
@@ -334,14 +317,14 @@ function renderDashboard(data)
   let tbody = document.getElementById("trade-table-body");
   tbody.innerHTML = "";
   data.trades.forEach(trade => {
-  let row = document.createElement("tr");
-  row.innerHTML = `
-    <td>${trade.symbol}</td>
-    <td>${trade.action}</td>
-    <td>${trade.volume}</td>
-    <td>${trade.price}</td>
-    <td>${trade.time}</td>
-    <td>${trade.status}</td>`;
+    let row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${trade.symbol}</td>
+      <td>${trade.action}</td>
+      <td>${trade.quantity}</td>
+      <td>${trade.price}</td>
+      <td>${trade.orderValue}</td>
+      <td>${trade.status}</td>`;
     tbody.appendChild(row);
   });
 
