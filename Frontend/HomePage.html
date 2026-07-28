@@ -84,10 +84,20 @@
 
                 <!--   Forward Testing   -->
                 <section class="view-section" id="testing-section" style="display:none;">
-                    <div>
-                        <h2>RSI ANALYSIS</h2>
-                        
+
+                    <!--- RSI Analysis --->
+                    <div class="rsi-header">
+                        <h2>RSI Technical Analysis</h2>
+                        <p class="subtitle">Automated recommendations based on trade history &amp; strategy parameters</p>
                     </div>
+                    <div id="rsi-container" class="analysis-grid">
+                        <!-- RSI Recommendation Cards Injected By JS -->
+                    </div>
+
+                    <!--- CrossOver Analysis --->
+                    <!-- <div>
+                        <h2>CrossOver Technical Analysis</h2>
+                    </div> -->
                 </section>
 
                 <!--   Configure Strategy   -->
@@ -97,7 +107,7 @@
                             <div>
                                 <label for="name">Strategy Name:<input type="text" id="name"></label>
                                 <label for="instrument">Instrument:<input type="text" id="instrument"></label>
-                                <label for="positon-size">Position Size:<input type="number" id="position-size"></label>
+                                <label for="position-size">Position Size:<input type="number" id="position-size"></label>
                                 <label for="indicator">Indicator:
                                     <select id="indicator">
                                         <option>RSI</option>
@@ -173,7 +183,7 @@
                             <button type="button" class="ordertype" id="sellBtn">SELL</button>
                         </div>
                     </label>
-                    <label for="volume">Quantity(Shares) *<input type="number" id="quantity" placeholder="Enter Shares"></input></label>
+                    <label for="volume">Quantity(Shares) *<input type="number" id="quantity" placeholder="Enter Shares"></label>
                 </div>
 
                 <!-- RIGHT COLUMN -->

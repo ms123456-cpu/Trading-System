@@ -332,29 +332,137 @@ function renderDashboard(data)
 function showTesting()
 {
   showView('testing-section');
+  RSI_Analysis();
+}
+
+/* ---------- RSI Analysis -------------*/
+
+function getPriceData(symbol, lastPrice, pointsCount = 30)
+{
+  let basePrice = parseFloat(lastPrice) || 100;
+  let prices = [basePrice];
+
+  let seed = symbol.split('').reduce((acc, char) => acc + char.charCodeAt(0),0);
+
+  for(let i = 1; i <pointsCount; i++)
+  {
+    let pseudoRandom = Math.sin(seed + i) * 0.03;
+    let newPrice = prices[i - 1] * (1 + pseudoRandom);
+    prices.push(parseFloat(newPrice.toFixed(2)));
+  }
+
+  return prices;
+}
+
+function calculateRSI(prices, period = 14)
+{
+  if(!prices || period.length <= period) return 50;
+
+  let gains = 0, losses = 0;
+  for(let i=1; i<=period; i++)
+  {
+    let difference = prices[i] - prices[i - 1];
+
+    if(difference >= 0) { gains += difference; }
+    else { losses += Math.abs(difference); }
+
+    let avgGain = gains/period;
+    let avgLoss= losses/period;
+
+    for(let i = period + 1; i < prices.length; i++)
+    {
+      let difference = prices[i] - prices[i - 1];
+      if(difference >= 0) 
+      { 
+        avgGain = (avgGain * (period - 1) + difference) / period ;
+        avgLoss = (avgLoss * (period - 1)) / period;
+      }
+      else 
+      { 
+        avgGain = (avgGain * (period - 1)) / period;
+        avgLoss = (avgLoss * (period - 1) + Math.abs(difference)) / period ;
+      }
+    }
+
+    if(avgLoss == 0) return 100;
+    let rs = avgGain / avgLoss;
+    let rsi = 100 - (100 / (1 + rs));
+
+    return parseFloat(rsi.toFixed(2));
+  }
 }
 
 function RSI_Analysis()
 {
-  let rsi_period = 14, over_sold = 30, over_bought = 70;
-  let score;
+  let container = document.getElementById("rsi-container");
+  if(!container) return;
+  container.innerHTML="";
+
+  let history =  JSON.parse(localStorage.getItem("tradeHistory")) || [];
+  let mockData = getMockDashboardData();
+  let allTrades = [...history, ...getRealOrders(), ...mockData.trades];
   
-  if(score <= 30)
-  {
-    return "buy";
-  }
+  if(allTrades.length == 0)
+  { container.innerHTML = "<div class='no-data'>No Trade History available to analyze. Place some trades first.</div>"; return; }
 
-  if(score >= 70)
-  {
-    return "sell";
-  }
+  let uniqueSymbols={};
+  allTrades.forEach(trade => { if(!uniqueSymbols[trade.symbol]) { uniqueSymbols[trade.symbol] = trade; }}); 
 
-  if(score >= 31 && score <= 69)
-  {
-    return "hold";
-  }
+  let configuredStrategies = getStrategy();
+  Object.keys(uniqueSymbols).forEach(symbol => { 
+    
+    let trade = uniqueSymbols[symbol]
+    let matchedStrategy = configuredStrategies.find(s => s.instrument.toUpperCase() === symbol.toUpperCase());
+  
+    let rsiPeriod = matchedStrategy ? parseInt(matchedStrategy.rsi_period) : 14;
+    let overBought = matchedStrategy ? parseInt(matchedStrategy.over_bought) : 70;
+    let overSold = matchedStrategy ? parseInt(matchedStrategy.over_sold) : 30;
+
+    let histPrices = getPriceData(symbol, trade.price, rsiPeriod + 15);
+    let currentRSI = calculateRSI(histPrices, rsiPeriod);
+
+    let recommendation = "HOLD";
+    let badgeClass = "hold-badge";
+    let reasoning = `RSI ${currentRSI} is within neutral boundaries.`;
+
+    if(currentRSI <= overSold)
+    {
+      recommendation = "BUY";
+      badgeClass = "buy-badge";
+      reasoning = `RSI ${currentRSI} is below oversold threshold ${overSold}). Asset is undervalued.`;
+    }
+    else if(currentRSI >= overBought)
+    {
+      recommendation = "SELL";
+     badgeClass = "sell-badge";
+     reasoning = `RSI ${currentRSI} is above overbought threshold ${overBought}). Asset is overvalued.`;
+    }
+
+    let card = document.createElement("div");
+    card.className = "rsi-card";
+    card.innerHTML = `
+      <div class="rsi-card-header">
+        <span class="symbol-title">${symbol}</span>
+        <span class="signal-badge ${badgeClass}">${recommendation}</span>
+      </div>
+      <div class="rsi-card-body">
+        <div class="rsi-stat">
+          <span class="label">Calculated RSI (${rsiPeriod}-period):</span>
+          <span class="value">${currentRSI}</span>
+        </div>
+        <div class="rsi-stat">
+          <span class="label">Last Executed Price:</span>
+          <span class="value">$${trade.price}</span>
+        </div>
+        <div class="rsi-stat">
+          <span class="label">Thresholds:</span>
+          <span class="value">${overSold} / ${overBought}</span>
+        </div>
+        <p class="reasoning-text">${reasoning}</p>
+      </div>`;
+    container.appendChild(card); 
+  });
 }
-
 
 /* ------------------- Configure Strategy ------------- */
 
