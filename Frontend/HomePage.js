@@ -1,9 +1,14 @@
 
+/* ------ INITIALIZATION ------ */
+
 let name=localStorage.getItem("username");
 document.getElementById("greet").innerText=`Welcome ${name}!`;
 
 let logout=document.getElementById('logout');
 logout.addEventListener("click",back)
+
+
+/* ------ ORDER MODAL CONTROLS ------ */
 
 document.getElementById('buyBtn').addEventListener('click', function()
 {  selectOrderType(this, '#buyBtn, #sellBtn'); });
@@ -24,12 +29,18 @@ document.getElementById('quantity').addEventListener('input', updateSummary);
 document.getElementById('price').addEventListener('input', updateSummary);
 
 
+/* ------ DASHBOARD INIT ------ */
+
 if (document.getElementById("stat-balance"))
 {
   let dashboardData = getMockDashboardData();
   dashboardData.trades = [...getRealOrders(), ...dashboardData.trades];
   renderDashboard(dashboardData);
+  refreshStrategyList();
 }
+
+
+/* ------- LIVE TRADING TOGGLE -------*/
 
 let isTrading = false;
 let tradeBtn = document.getElementById('trade');
@@ -52,11 +63,16 @@ if (tradeBtn)
     {
       tradeBtn.innerText = "Start Trade";
       liveSection.style.display = "none";
-      moveTradesToHistory();
       if(orderBtn) orderBtn.disabled = true;
+
+      moveTradesToHistory();
+      refreshLiveTrades();
     }
   })
 }
+
+
+/* ---------- NAVIGATION LISTENERS -------------- */
 
 let dashboardLink = document.getElementById('nav-dashboard');
 if (dashboardLink)
@@ -64,7 +80,17 @@ if (dashboardLink)
   dashboardLink.addEventListener("click", function(e)
   {
     e.preventDefault();
-    showDashboard();
+    showView('dashboard-view');
+  });
+}
+
+let testLink = document.getElementById('nav-testing');
+if(testLink)
+{
+  testLink.addEventListener("click", function(e) 
+  {
+    e.preventDefault();
+    showTesting();
   });
 }
 
@@ -78,12 +104,36 @@ if (historyLink)
   });
 }
 
+let strategyLink = document.getElementById('nav-strategy');
+if(strategyLink)
+{
+  strategyLink.addEventListener("click",function(e)
+  {
+    e.preventDefault();
+    showStrategy();
+  });
+}
 
-/* -------------- FUNCTIONS ------------- */
+
+/* -------------- HELPER FUNCTIONS ------------- */
 
 function back() { window.location.href="LoginPage.html"; }
 
 function PlaceOrder() { document.getElementById("myModal").style.display = "block"; }
+
+function generateOrderId() { return  Math.floor(100000 + Math.random() * 900000); }
+
+function showView(sectionId)
+{
+  document.querySelectorAll('.view-section').forEach(section => { section.style.display = "none"; });
+  document.getElementById(sectionId).style.display = "block";
+
+  let tradeButtons = document.getElementById('button');
+  tradeButtons.style.display = (sectionId === 'dashboard-view') ? "flex" : "none";
+}
+
+
+/* -------------- STORAGE HELPERS ------------- */
 
 function saveOrder(order)
 {
@@ -92,7 +142,18 @@ function saveOrder(order)
   localStorage.setItem("orders", JSON.stringify(orders));
 }
 
+function saveStrategy(strategy)
+{
+  let strategies=JSON.parse(localStorage.getItem("strategies")) || [];
+  strategies.unshift(strategy); // newewst strategy on top
+  localStorage.setItem("strategies",JSON.stringify(strategies));
+}
+
 function getRealOrders() { return JSON.parse(localStorage.getItem("orders")) || []; }
+function getStrategy() { return JSON.parse(localStorage.getItem("strategies")) || []; }
+
+
+/* -------------- ORDER PROCESS -------------  */
 
 function Confirm() 
 {
@@ -109,12 +170,11 @@ function Confirm()
   let symbol = document.getElementById("summarySymbol").innerText;
   let quantity = document.getElementById("summaryQuantity").innerText;
   let orderValue = document.getElementById("order-value").innerText;
-  let price = document.getElementById("price").innerText;
+  let price = document.getElementById("price").value;
 
-  let order = { id: orderId, symbol: symbol, action: action, Quantity: quantiy, Price:price, OrderValue:orderValue, 
-  status: type === "Market" ? "Filled" : "Pending"};
+  let order = { id: orderId, symbol: symbol, action: action, quantity: quantity, 
+  price:price, orderValue:orderValue, status: type === "Market" ? "Filled" : "Pending"};
   saveOrder(order);
-  refreshLiveTrades();
 
   document.getElementById("confirmType").innerText = type;
   document.getElementById("confirmAction").innerText = action;
@@ -128,8 +188,7 @@ function Confirm()
   resetModal();
 }
 
-function closePopup() { document.getElementById("pop-up").style.display="none"; }
-
+function closePopup() { document.getElementById("pop-up").style.display="none";  refreshLiveTrades(); }
 function Cancel() { document.getElementById("myModal").style.display = "none"; resetModal(); }
 
 function selectOrderType(clickedBtn, groupSelector) 
@@ -137,7 +196,6 @@ function selectOrderType(clickedBtn, groupSelector)
   document.querySelectorAll(groupSelector).forEach(btn => { btn.classList.remove('active'); });
   clickedBtn.classList.add('active');
   clickedBtn.closest('.btn-group').classList.add('chosen');
-
   updateSummary();
 }
 
@@ -147,7 +205,7 @@ function resetModal()
   document.getElementById("quantity").value = "";
   document.getElementById("price").value = "";
 
-  document.querySelectorAll('.order-type').forEach(btn => 
+  document.querySelectorAll('.ordertype').forEach(btn => 
   { btn.classList.remove('active'); });
 
   document.querySelectorAll('.btn-group').forEach(group => 
@@ -212,81 +270,8 @@ function validateOrder()
   return errors;
 }
 
-function generateOrderId()
-{
-  let timestampPart = Date.now().toString(36).slice(-4);        // last 4 characters of base-36 timestamp
-  let randomPart = Math.random().toString(36).substring(2, 6);  // 4 random base-36 chars
-  return (timestampPart + randomPart).toUpperCase();
-}
 
-/* --------- TRADE HISTORY ------------- */
-
-function showTradeHistory()
-{
-  document.getElementById('dashboard-view').style.display = "none";
-  document.getElementById('trade-history-section').style.display = "block";
-
-  document.getElementById('history-table-body').innerHTML = "";
-  renderTradeHistory();
-}
-
-function moveTradesToHistory()
-{
-  let currentTrades = getRealOrders();
-  let history = JSON.parse(localStorage.getItem("tradeHistory")) || [];
-  history = [...currentTrades, ...history];   // newest first
-  localStorage.setItem("tradeHistory", JSON.stringify(history));
-  localStorage.removeItem("orders");           // clear live orders since they moved to history
-}
-
-function renderTradeHistory()
-{
-  let tbody = document.getElementById("history-table-body");
-  if (!tbody) return;
-  let history = JSON.parse(localStorage.getItem("tradeHistory")) || [];
-
-  history.forEach(trade => {
-    let row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${trade.symbol}</td>
-      <td>${trade.action}</td>
-      <td>${trade.quantity}</td>
-      <td>${trade.price}</td>
-      <td>${trade.orderValue}</td>
-      <td>${trade.status}</td>`;
-    tbody.appendChild(row);
-  });
-}
-
-function refreshLiveTrades()
-{
-  let tbody = document.getElementById("trade-table-body");
-  if (!tbody) return;
-
-  let dashboardData = getMockDashboardData();
-  let trades = [...getRealOrders(), ...dashboardData.trades];
-
-  tbody.innerHTML = "";
-  trades.forEach(trade => {
-    let row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${trade.symbol}</td>
-      <td>${trade.action}</td>
-      <td>${trade.quantity}</td>
-      <td>${trade.price}</td>
-      <td>${trade.orderValue}</td>
-      <td>${trade.status}</td>`;
-    tbody.appendChild(row);
-  });
-}
-
-/* ------------- DASHBOARD ------------ */
-
-function showDashboard()
-{
-  document.getElementById('dashboard-view').style.display = "block";
-  document.getElementById('trade-history-section').style.display = "none";
-}
+/* ------------- DASHBOARD VIEW ------------ */
 
 function getMockDashboardData()
 {
@@ -338,5 +323,208 @@ function renderDashboard(data)
     <span>${strategy.performance}</span>
     <span class="status-badge status-${strategy.status}">${strategy.status === "running" ? "Running" : "Stopped"}</span>`;
     strategyList.appendChild(card);
+  });
+}
+
+
+/* ------------ FORWARD TESTING ----------- */
+
+function showTesting()
+{
+  showView('testing-section');
+}
+
+function RSI_Analysis()
+{
+  let rsi_period = 14, over_sold = 30, over_bought = 70;
+  let score;
+  
+  if(score <= 30)
+  {
+    return "buy";
+  }
+
+  if(score >= 70)
+  {
+    return "sell";
+  }
+
+  if(score >= 31 && score <= 69)
+  {
+    return "hold";
+  }
+}
+
+
+/* ------------------- Configure Strategy ------------- */
+
+function showStrategy()
+{
+  showView('strategy-section');
+  renderConfigureStrategy();
+}
+
+function CreateStrategy()
+{
+  let errors = validateStrategy();
+  if (errors.length > 0)
+  {
+    alert("Please fix the following:\n- " + errors.join("\n- "));
+    return;
+  }
+
+  let name = document.getElementById("name").value;
+  let instrument = document.getElementById("instrument").value;
+  let time_frame = document.getElementById("time").value;
+  let position_size = document.getElementById("position-size").value;
+  let rsi_period = document.getElementById("rsi-period").value;
+  let over_bought = document.getElementById("over-bought").value;
+  let over_sold = document.getElementById("over-sold").value;
+
+  let strategy = { name: name, instrument: instrument, time_frame: time_frame, positon_size: position_size,
+  rsi_period: rsi_period, over_bought: over_bought, over_sold: over_sold, status: "Stopped" };
+  saveStrategy(strategy);
+  renderConfigureStrategy();
+  resetStrategy();
+}
+
+function resetStrategy()
+{
+  document.getElementById("name").value="";
+  document.getElementById("instrument").value="";
+  document.getElementById("time").value="";
+  document.getElementById("position-size").value="";
+  document.getElementById("rsi-period").value="";
+  document.getElementById("over-bought").value="";
+  document.getElementById("over-sold").value="";
+}
+
+function validateStrategy()
+{
+  let errors = [];
+
+  if (!document.getElementById("name").value.trim())
+    errors.push("Enter Strategy name");
+
+  if (!document.getElementById("instrument").value.trim())
+    errors.push("Enter Instrument type");
+
+   if (!document.getElementById("position-size").value.trim())
+    errors.push("Enter Position Size");
+
+    if (!document.getElementById("time").value)
+    errors.push("Select a time frame");
+
+  if (!document.getElementById("rsi-period").value || Number(document.getElementById("rsi-period").value) <= 0)
+    errors.push("Enter valid RSI Period");
+
+  if (!document.getElementById("over-bought").value || Number(document.getElementById("over-bought").value) <= 0 || 
+  Number(document.getElementById("over-bought").value) >= 100)
+    errors.push("Enter valid threshold");
+
+  if (!document.getElementById("over-sold").value || Number(document.getElementById("over-sold").value) <= 0 || 
+  Number(document.getElementById("over-sold").value) >= 100)
+    errors.push("Enter valid threshold");
+
+  return errors;
+}
+
+function renderConfigureStrategy()
+{
+  let tbody = document.getElementById("strategy-table-body");
+  if (!tbody) return;
+  let strategies= JSON.parse(localStorage.getItem("strategies")) || [];
+
+  tbody.innerHTML="";
+  strategies.forEach(strategy => {
+  let row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${strategy.name}</td>
+      <td>${strategy.instrument}</td>
+      <td>${strategy.rsi_period}</td>
+      <td>${strategy.status}</td>`;
+    tbody.appendChild(row);
+  });
+}
+
+function refreshStrategyList()
+{
+  let strategyList = document.getElementById("strategy-list");
+  if(!strategyList) return;
+
+  let dashboardData = getMockDashboardData();
+  let strategies = [...getStrategy(), ...dashboardData.strategies];
+
+  strategyList.innerHTML = "";
+  strategies.forEach(strategy => {
+    let card = document.createElement("div");
+    card.className = "strategy-card";
+    card.innerHTML = `
+      <span>${strategy.name}</span>
+      <span>${strategy.performance ?? "Not started"}</span>
+      <span class="status-badge status-${strategy.status?.toLowerCase()}">${strategy.status}</span>`;
+    strategyList.appendChild(card);
+  });
+}
+
+
+/* --------- TRADE HISTORY ------------- */
+
+function showTradeHistory()
+{
+  showView('trade-history-section');
+  renderTradeHistory();
+}
+
+function moveTradesToHistory()
+{
+  let currentTrades = getRealOrders();
+  if(currentTrades.length===0) return;
+  let history = JSON.parse(localStorage.getItem("tradeHistory")) || [];
+  history = [...currentTrades, ...history];   // newest first
+
+  localStorage.setItem("tradeHistory", JSON.stringify(history));
+  localStorage.removeItem("orders");         // clear live orders since they moved to history
+}
+
+function renderTradeHistory()
+{
+  let tbody = document.getElementById("history-table-body");
+  if (!tbody) return;
+  tbody.innerHTML="";
+
+  let history = JSON.parse(localStorage.getItem("tradeHistory")) || [];
+  history.forEach(trade => {
+    let row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${trade.symbol}</td>
+      <td>${trade.action}</td>
+      <td>${trade.quantity}</td>
+      <td>${trade.price}</td>
+      <td>${trade.orderValue}</td>
+      <td>${trade.status}</td>`;
+    tbody.appendChild(row);
+  });
+}
+
+function refreshLiveTrades()
+{
+  let tbody = document.getElementById("trade-table-body");
+  if (!tbody) return;
+
+  let dashboardData = getMockDashboardData();
+  let trades = [...getRealOrders(), ...dashboardData.trades];
+
+  tbody.innerHTML = "";
+  trades.forEach(trade => {
+    let row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${trade.symbol}</td>
+      <td>${trade.action}</td>
+      <td>${trade.quantity}</td>
+      <td>${trade.price}</td>
+      <td>${trade.orderValue}</td>
+      <td>${trade.status}</td>`;
+    tbody.appendChild(row);
   });
 }

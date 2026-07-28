@@ -20,7 +20,7 @@
                 <nav class="nav-menu">
                     <ul>
                         <li><a href="#" id="nav-dashboard">Dashboard</a></li>
-                        <li><a href="#">Backtest Report</a></li>
+                        <li><a href="#" id="nav-testing">Forward Testing</a></li>
                         <li><a href="#" id="nav-strategy">Configure Strategy</a></li>
                         <li><a href="#">Set Risk Parameters</a></li>
                         <li><a href="#">Track Order Status</a></li>
@@ -33,8 +33,8 @@
                 </nav>
             </div>
 
-             <main class="dashboard-main">
-                <div id="dashboard-view">
+            <main class="dashboard-main">
+                <div id="dashboard-view" class="view-section">
                     <!-- Portfolio Summary -->
                     <section class="stat-cards">
                         <div class="card">
@@ -82,8 +82,62 @@
                     </section>
                 </div>
 
+                <!--   Forward Testing   -->
+                <section class="view-section" id="testing-section" style="display:none;">
+                    <div>
+                        <h2>RSI ANALYSIS</h2>
+                        
+                    </div>
+                </section>
+
+                <!--   Configure Strategy   -->
+                <section class="view-section" id="strategy-section" style="display: none;">
+                    <div class="strategy-form">
+                        <form method="post">
+                            <div>
+                                <label for="name">Strategy Name:<input type="text" id="name"></label>
+                                <label for="instrument">Instrument:<input type="text" id="instrument"></label>
+                                <label for="positon-size">Position Size:<input type="number" id="position-size"></label>
+                                <label for="indicator">Indicator:
+                                    <select id="indicator">
+                                        <option>RSI</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <div>
+                                <label for="time">Time Frame:
+                                    <select id="time">
+                                        <option>30 minutes</option>
+                                        <option>1 hour</option>
+                                        <option>8 hours</option>
+                                        <option>12 hours</option>
+                                        <option>1 day</option>
+                                    </select>
+                                </label>
+                                <label for="rsi-period">RSI Period:<input type="number" id="rsi-period"></label>
+                                <label for="over-bought">Overbought Threshold:<input type="number" id="over-bought"></label>
+                                <label for="over-sold">Oversold Threshold:<input type="number" id="over-sold"></label>
+                            </div>
+                            <button type="button" onclick="CreateStrategy()">Create</button>
+                        </form>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="strategy-table">
+                            <thead>
+                                <tr>
+                                    <th>Strategy Name</th>
+                                    <th>Instrument</th>
+                                    <th>RSI Period</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="strategy-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+
                 <!--   Trade History -->
-                <section class="dashboard-section" id="trade-history-section" style="display: none;">
+                <section class="view-section" id="trade-history-section" style="display: none;">
                     <h3>Trade History</h3>
                     <div class="table-wrapper">
                         <table class="trade-table">
@@ -104,34 +158,41 @@
             </main>
         </div>
 
+
         <!-- The Modal (Hidden by default) -->
         <div id="myModal" class="modal">
             <div class="modal-content">
                 <h2>Place Order</h2>
+
+                <!-- LEFT COLUMN -->
                 <div class="order-left">
-                    <label for="symbol">Symbol *<input type="text" name="symbol" id="symbol" placeholder="Enter Symbol (e.g., WTL)"></label>
-                    <label>Order Type
+                    <label for="symbol">Symbol *<input type="text" id="symbol" placeholder="Enter Symbol (e.g., WTL)"></label>
+                    <label>Action *
                         <div class="btn-group">
                             <button type="button" class="ordertype" id="buyBtn">BUY</button>
                             <button type="button" class="ordertype" id="sellBtn">SELL</button>
                         </div>
                     </label>
-                    <label for="volume">Quantity(Shares) *<input type="number" name="quantity" id="quantity" placeholder="Enter Shares"></input></label>
+                    <label for="volume">Quantity(Shares) *<input type="number" id="quantity" placeholder="Enter Shares"></input></label>
                 </div>
+
+                <!-- RIGHT COLUMN -->
                 <div class="order-right">
-                    <label>Order Type
+                    <label>Order Type *
                         <div class="btn-group">
                             <button type="button" id="marketBtn">Market</button>
                             <button type="button" id="limitBtn">Limit</button>
                         </div>
                     </label>
                     <label for="price"><span id="priceLabel">Limit Price *</span>
-                    <input type="number" name="price" id="price" placeholder="Enter Limit Price"></label>
+                    <input type="number" id="price" placeholder="Enter Limit Price"></label>
                     <label for="curr-price">Current Price (Reference)<input id="curr-price" placeholder="Auto-filled from market"></label>
                 </div>
+
+                <!-- SUMMARY BOX -->
                 <div class="order-summary">
                     <h3>Order Summary</h3>
-                    <ul style="list-style-type: none;" class="summary-list">
+                    <ul class="summary-list">
                         <li><span class="summary-label">Type:</span><span id="summaryType">-</span></li>
                         <li><span class="summary-label">Action:</span><span id="summaryAction">-</span></li>
                         <li><span class="summary-label">Symbol:</span><span id="summarySymbol">-</span></li>
@@ -139,6 +200,8 @@
                         <li><span class="summary-label">Order Value:</span><span id="order-value">-</span></li>
                     </ul>
                 </div>
+
+                <!-- MODAL FOOTER ACTIONS -->
                 <div class="modal-actions">
                     <button type="button" onclick="Cancel()">Cancel Order</button>
                     <button type="button" onclick="Confirm()">Confirm Order</button>
@@ -146,12 +209,12 @@
             </div>
         </div>
 
-        <!--Order Confirmation pop-up-->
+        <!-- Order Confirmation Popup Modal -->
         <div class="modal" id="pop-up">
             <div class="popup-content">
                 <h2>Order Confirmation</h2>
                 <ul style="list-style-type: none;" class="summary-list">
-                    <li><span class="summary-label">OrderId:</span><span id="confirmOrdernum">  -</span></li>
+                    <li><span class="summary-label">Order-Id:</span><span id="confirmOrdernum">  -</span></li>
                     <li><span class="summary-label">Type:</span><span id="confirmType">-</span></li>
                     <li><span class="summary-label">Action:</span><span id="confirmAction">  -</span></li>
                     <li><span class="summary-label">Symbol:</span><span id="confirmSymbol">  -</span></li>
