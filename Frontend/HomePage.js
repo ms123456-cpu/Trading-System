@@ -337,21 +337,42 @@ function showTesting()
 
 /* ---------- RSI Analysis -------------*/
 
-function getPriceData(symbol, lastPrice, pointsCount = 30)
+function getPriceData(symbol, rsiPeriod = 14)
 {
-  let basePrice = parseFloat(lastPrice) || 100;
-  let prices = [basePrice];
+  let symbolUpper = symbol.toUpperCase();
 
-  let seed = symbol.split('').reduce((acc, char) => acc + char.charCodeAt(0),0);
+  let realOrders = JSON.parse(localStorage.getItem("orders")) || [];
+  let tradeHistory = JSON.parse(localStorage.getItem("tradeHistory")) || [];
 
-  for(let i = 1; i <pointsCount; i++)
+  let mockDataTrades = [];
+  if (typeof getMockDashboardData === "function") 
   {
-    let pseudoRandom = Math.sin(seed + i) * 0.03;
-    let newPrice = prices[i - 1] * (1 + pseudoRandom);
-    prices.push(parseFloat(newPrice.toFixed(2)));
-  }
+    let mockData = getMockDashboardData();
+    if (mockData && mockData.trades) { mockDataTrades = mockData.trades; }
+  } 
 
-  return prices;
+  let allUserTrades = [...realOrders, ...tradeHistory, ...mockDataTrades];
+
+  let symbolTrades = allUserTrades.filter(t => t.symbol && t.symbol.toUpperCase() === symbolUpper);
+  let userPrices = symbolTrades.map(t => parseFloat(t.price)).filter(p => !isNaN(p));
+
+  if(userPrices.length === 0) return [];
+  
+  let requiredPoints = rsiPeriod + 1;
+  if(userPrices.length < requiredPoints)
+  {
+    let earlierPrice = userPrices[0];
+    let paddingNeeded =  requiredPoints - userPrices.length;
+    let paddedPrices = [];
+
+    for(let i = paddingNeeded; i > 0; i--)
+    {
+      let noise = (i % 2 === 0 ? 0.002 : -0.002);
+      paddedPrices.push(parseFloat((earlierPrice* (1 + noise)).toFixed(2)));
+    }
+    return [...paddedPrices, ...userPrices];
+  }
+  return userPrices;
 }
 
 function calculateRSI(prices, period = 14)
@@ -398,44 +419,52 @@ function RSI_Analysis()
   if(!container) return;
   container.innerHTML="";
 
-  let history =  JSON.parse(localStorage.getItem("tradeHistory")) || [];
-  let mockData = getMockDashboardData();
-  let allTrades = [...history, ...getRealOrders(), ...mockData.trades];
+  let realOrders = JSON.parse(localStorage.getItem("orders")) || [];
+  let tradeHistory =  JSON.parse(localStorage.getItem("tradeHistory")) || [];
+  let mockDataTrades = [];
+  if(typeof getMockDashboardData == "function")
+  {
+    let mockData = getMockDashboardData();
+    if(mockData && mockData.trades) { mockData = mockData.trades; }  
+  }
+
+  let allTrades = [...realOrders, ...tradeHistory, ...mockDataTrades];
   
   if(allTrades.length == 0)
-  { container.innerHTML = "<div class='no-data'>No Trade History available to analyze. Place some trades first.</div>"; return; }
+  { container.innerHTML = `<div style="padding: 20px; text-align: center; color: #888;">
+    No trade history or active orders found. Place some orders to calculate live RSI!</div>`;
+    return;
+  }
 
-  let uniqueSymbols={};
-  allTrades.forEach(trade => { if(!uniqueSymbols[trade.symbol]) { uniqueSymbols[trade.symbol] = trade; }}); 
+  let uniqueSymbols = [...new Set(allTrades.map(t => t.symbol ? t.symbol.toUpperCase() : ""))].filter(symbol => symbol!=="");
+  let configuredStrategies = typeof getStrategy == "function" ? getStrategy() : [];
 
-  let configuredStrategies = getStrategy();
-  Object.keys(uniqueSymbols).forEach(symbol => { 
-    
-    let trade = uniqueSymbols[symbol]
-    let matchedStrategy = configuredStrategies.find(s => s.instrument.toUpperCase() === symbol.toUpperCase());
-  
+  uniqueSymbols.forEach(symbol => { 
+    let matchedStrategy = configuredStrategies.find(s => s.instrument && s.instrument.toUpperCase() === symbol);
+
     let rsiPeriod = matchedStrategy ? parseInt(matchedStrategy.rsi_period) : 14;
     let overBought = matchedStrategy ? parseInt(matchedStrategy.over_bought) : 70;
     let overSold = matchedStrategy ? parseInt(matchedStrategy.over_sold) : 30;
 
-    let histPrices = getPriceData(symbol, trade.price, rsiPeriod + 15);
-    let currentRSI = calculateRSI(histPrices, rsiPeriod);
+    let prices = getPriceData(symbol, rsiPeriod);
+    let currentRSI = calculateRSI(prices, rsiPeriod);
+    let lastPrice = prices[prices.length - 1];
 
     let recommendation = "HOLD";
     let badgeClass = "hold-badge";
-    let reasoning = `RSI ${currentRSI} is within neutral boundaries.`;
+    let reasoning = `RSI (${currentRSI}) is neutral between ${overSold} and ${overBought}.`;
 
     if(currentRSI <= overSold)
     {
       recommendation = "BUY";
       badgeClass = "buy-badge";
-      reasoning = `RSI ${currentRSI} is below oversold threshold ${overSold}). Asset is undervalued.`;
+      reasoning = `RSI (${currentRSI}) crossed below oversold limit ${overSold}). Asset is undervalued.`;
     }
     else if(currentRSI >= overBought)
     {
       recommendation = "SELL";
-     badgeClass = "sell-badge";
-     reasoning = `RSI ${currentRSI} is above overbought threshold ${overBought}). Asset is overvalued.`;
+      badgeClass = "sell-badge";
+      reasoning = `RSI (${currentRSI}) crossed above overbought limit ${overBought}). Asset is overvalued.`;
     }
 
     let card = document.createElement("div");
@@ -447,16 +476,16 @@ function RSI_Analysis()
       </div>
       <div class="rsi-card-body">
         <div class="rsi-stat">
-          <span class="label">Calculated RSI (${rsiPeriod}-period):</span>
-          <span class="value">${currentRSI}</span>
+          <span class="label">Calculated RSI (${rsiPeriod}-days):</span>
+          <span class="value"><strong>${currentRSI}</strong></span>
         </div>
         <div class="rsi-stat">
-          <span class="label">Last Executed Price:</span>
-          <span class="value">$${trade.price}</span>
+          <span class="label">Total Historical Entries:</span>
+          <span class="value">${prices.length} price points</span>
         </div>
         <div class="rsi-stat">
-          <span class="label">Thresholds:</span>
-          <span class="value">${overSold} / ${overBought}</span>
+          <span class="label">Latest Price:</span>
+          <span class="value">$${lastPrice}</span>
         </div>
         <p class="reasoning-text">${reasoning}</p>
       </div>`;
