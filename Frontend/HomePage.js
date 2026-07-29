@@ -327,12 +327,13 @@ function renderDashboard(data)
 }
 
 
-/* ------------ FORWARD TESTING ----------- */
+/* ------------------- FORWARD TESTING ------------- */
 
 function showTesting()
 {
   showView('testing-section');
   RSI_Analysis();
+  CrossOverAnalysis();
 }
 
 /* ---------- RSI Analysis -------------*/
@@ -492,6 +493,119 @@ function RSI_Analysis()
     container.appendChild(card); 
   });
 }
+
+/* ---------- CrossOver Analysis -------------*/
+
+function calculateSMA (prices, period, targetIndex = prices.length - 1) 
+{
+  if (!prices || targetIndex < period - 1 || period <= 0) return null;
+
+  let sum = 0;
+  for (let i = targetIndex - period + 1; i <= targetIndex; i++) { sum += prices[i]; }
+  return parseFloat((sum / period).toFixed(2));
+}
+
+function CrossOverAnalysis() 
+{
+  let container = document.getElementById("crossover-container");
+  if (!container) return;
+  container.innerHTML = "";
+
+  let realOrders = JSON.parse(localStorage.getItem("orders")) || [];
+  let tradeHistory = JSON.parse(localStorage.getItem("tradeHistory")) || [];
+  let mockDataTrades = [];
+    
+  if (typeof getMockDashboardData === "function") 
+  {
+    let mockData = getMockDashboardData();
+    if (mockData && mockData.trades) { mockDataTrades = mockData.trades; }
+  }
+
+  let allTrades = [...realOrders, ...tradeHistory, ...mockDataTrades];
+
+  if (allTrades.length === 0) 
+  { container.innerHTML = `<div style="padding: 20px; text-align: center; color: #888;">
+    No trade history or active orders found. Place some orders to run Moving Average Crossover analysis!</div>`;
+    return;
+  }
+
+  let uniqueSymbols = [...new Set(allTrades.map(t => t.symbol ? t.symbol.toUpperCase() : ""))].filter(symbol => symbol !== "");
+  let configuredStrategies = typeof getStrategy === "function" ? getStrategy() : [];
+
+  uniqueSymbols.forEach(symbol => {
+  let matchedStrategy = configuredStrategies.find(s => s.instrument && s.instrument.toUpperCase() === symbol);
+
+  // Retrieve Fast & Slow periods (defaults to 5-period Fast and 20-period Slow if not configured)
+  let fastPeriod = matchedStrategy ? parseInt(matchedStrategy.fast_period || matchedStrategy.short_ma) || 5 : 5;
+  let slowPeriod = matchedStrategy ? parseInt(matchedStrategy.slow_period || matchedStrategy.long_ma) || 20 : 20;
+
+  // Ensure periods are valid
+  if (fastPeriod >= slowPeriod) { fastPeriod = 5; slowPeriod = 20; }
+
+  // Fetch price history (pad using slowPeriod so we have enough data points)
+  let prices = getPriceData(symbol, slowPeriod);
+  let lastPrice = prices[prices.length - 1];
+
+  // Current indicators (at index t)
+  let currentFast = calculateSMA(prices, fastPeriod, prices.length - 1);
+  let currentSlow = calculateSMA(prices, slowPeriod, prices.length - 1);
+
+  // Previous indicators (at index t-1) to detect state flips
+  let prevFast = calculateSMA(prices, fastPeriod, prices.length - 2);
+  let prevSlow = calculateSMA(prices, slowPeriod, prices.length - 2);
+
+  let recommendation = "HOLD";
+  let badgeClass = "hold-badge";
+  let reasoning = `Fast SMA (${currentFast}) and Slow SMA (${currentSlow}) are tracking smoothly without a state flip.`;
+
+  // 1. Golden Cross Check (Fast crosses ABOVE Slow)
+  if (prevFast <= prevSlow && currentFast > currentSlow) 
+  {
+    recommendation = "BUY";
+    badgeClass = "buy-badge";
+    reasoning = `Golden Cross! Fast SMA (${currentFast}) crossed above Slow SMA (${currentSlow}), indicating bullish momentum.`;
+  } 
+  
+  // 2. Death Cross Check (Fast crosses BELOW Slow)
+  else if (prevFast >= prevSlow && currentFast < currentSlow) 
+  {
+    recommendation = "SELL";
+    badgeClass = "sell-badge";
+    reasoning = `Death Cross! Fast SMA (${currentFast}) crossed below Slow SMA (${currentSlow}), indicating bearish momentum.`;
+  }
+        
+  // 3. Trend Alignment Warning (Fast is above Slow, but didn't cross *on this exact tick*)
+  else if (currentFast > currentSlow) 
+  {  reasoning = `Bullish Trend: Fast SMA (${currentFast}) is above Slow SMA (${currentSlow}). Already in an uptrend.`; } 
+  else if (currentFast < currentSlow) 
+  {  reasoning = `Bearish Trend: Fast SMA (${currentFast}) is below Slow SMA (${currentSlow}). Already in a downtrend.`; }
+
+  // Generate Card
+  let card = document.createElement("div");
+  card.className = "crossover-card";
+  card.innerHTML = `
+    <div class="crossover-card-header">
+      <span class="symbol-title">${symbol}</span>
+      <span class="signal-badge ${badgeClass}">${recommendation}</span>
+    </div>
+    <div class="crossover-card-body">
+      <div class="crossover-stat">
+        <span class="label">Fast SMA (${fastPeriod}-ticks):</span>
+        <span class="value"><strong>${currentFast ?? "N/A"}</strong></span>
+      </div>
+      <div class="crossover-stat">
+        <span class="label">Slow SMA (${slowPeriod}-ticks):</span>
+        <span class="value"><strong>${currentSlow ?? "N/A"}</strong></span>
+      </div>
+      <div class="crossover-stat">
+        <span class="label">Latest Price:</span>
+        <span class="value">$${lastPrice}</span>
+      </div>
+      <p class="reasoning-text">${reasoning}</p>
+    </div>`;
+  container.appendChild(card); });
+}
+
 
 /* ------------------- Configure Strategy ------------- */
 

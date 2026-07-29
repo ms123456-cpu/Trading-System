@@ -365,8 +365,9 @@ input
 .status-stopped { background-color: rgb(214, 92, 92); }
 
 
-/* ----- Forward Testing -----*/
+/* -------------- Forward Testing ------------------*/
 
+/* ------ RSI Analysis ------*/
 .rsi-grid 
 {
     gap: 20px;
@@ -429,8 +430,44 @@ input
     background: #f9f9f9;
 }
 
+/* ------- CrossOver Analysis -------- */
+.crossover-grid 
+{
+    gap: 20px;
+    display: grid;
+    margin-top: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
 
-/* ---- Configure Strategy ---- */
+.crossover-card 
+{
+    padding: 16px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.crossover-card-header 
+{
+    display: flex;
+    margin-bottom: 12px;
+    align-items: center;
+    padding-bottom: 10px;
+    justify-content: space-between;
+    border-bottom: 1px solid #eee;
+}
+
+.crossover-stat 
+{
+    display: flex;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+    justify-content: space-between;
+}
+
+
+/* ---------------- Configure Strategy --------------- */
 
 .strategy-form form 
 {
@@ -467,7 +504,7 @@ input
 }
 
 
-/* ------------ RESPONSIVE DESIGN -------------*/
+/* ------------------ RESPONSIVE DESIGN ---------------------*/
 
 /* ---------- TABLET VIEW --------*/
 
