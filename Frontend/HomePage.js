@@ -1,4 +1,4 @@
-
+5
 /* ------ INITIALIZATION ------ */
 
 let name=localStorage.getItem("username");
@@ -23,7 +23,7 @@ document.getElementById('limitBtn').addEventListener('click', function()
 {  selectOrderType(this, '#marketBtn, #limitBtn'); updateSummary(); updatePriceLabel();});
 
 document.getElementById('symbol').addEventListener('input', function() 
-{  this.value=this.value.toUpperCase(); updateSummary(); });
+{  this.value=this.value.toUpperCase(); updateCurrentPrice(this.value); updateSummary(); });
 
 document.getElementById('quantity').addEventListener('input', updateSummary);
 document.getElementById('price').addEventListener('input', updateSummary);
@@ -77,9 +77,11 @@ if (tradeBtn)
 let dashboardLink = document.getElementById('nav-dashboard');
 if (dashboardLink)
 {
+  setActiveNav(dashboardLink);
   dashboardLink.addEventListener("click", function(e)
   {
     e.preventDefault();
+    setActiveNav(this);
     showView('dashboard-view');
   });
 }
@@ -90,6 +92,7 @@ if(testLink)
   testLink.addEventListener("click", function(e) 
   {
     e.preventDefault();
+    setActiveNav(this);
     showTesting();
   });
 }
@@ -100,6 +103,7 @@ if (historyLink)
   historyLink.addEventListener("click", function(e)
   {
     e.preventDefault();
+    setActiveNav(this);
     showTradeHistory();
   });
 }
@@ -110,18 +114,34 @@ if(strategyLink)
   strategyLink.addEventListener("click",function(e)
   {
     e.preventDefault();
+    setActiveNav(this);
     showStrategy();
   });
 }
 
+let hamburger = document.querySelector('.hamburger');
+let navMenu = document.querySelector('.nav-menu');
+if (hamburger && navMenu) 
+{ 
+  hamburger.addEventListener('click', function() 
+  { 
+    navMenu.classList.toggle('mobile-open'); 
+  }); 
+}
 
 /* -------------- HELPER FUNCTIONS ------------- */
 
 function back() { window.location.href="LoginPage.html"; }
 
-function PlaceOrder() { document.getElementById("myModal").style.display = "block"; }
+function PlaceOrder() { document.getElementById("myModal").style.display = "flex"; }
 
 function generateOrderId() { return  Math.floor(100000 + Math.random() * 900000); }
+
+function setActiveNav(link)
+{
+  document.querySelectorAll('nav ul li').forEach(li => li.classList.remove('active'));
+  if (link) link.closest('li').classList.add('active');
+}
 
 function showView(sectionId)
 {
@@ -184,7 +204,7 @@ function Confirm()
   document.getElementById("confirmOrdernum").innerText = orderId;
 
   document.getElementById("myModal").style.display = "none";
-  document.getElementById("pop-up").style.display = "block";
+  document.getElementById("pop-up").style.display = "flex";
   resetModal();
 }
 
@@ -195,7 +215,6 @@ function selectOrderType(clickedBtn, groupSelector)
 {
   document.querySelectorAll(groupSelector).forEach(btn => { btn.classList.remove('active'); });
   clickedBtn.classList.add('active');
-  clickedBtn.closest('.btn-group').classList.add('chosen');
   updateSummary();
 }
 
@@ -223,12 +242,15 @@ function updateSummary()
   let type = document.querySelector('#marketBtn.active') ? "Market" :
   document.querySelector('#limitBtn.active') ? "Limit" : "-";
 
+  let qty = Number(document.getElementById("quantity").value) || 0;
+  let price = Number(document.getElementById("price").value) || 0;
+  let totalVal = (qty * price).toLocaleString();
+
   document.getElementById("summaryType").innerText = type;
   document.getElementById("summaryAction").innerText = action;
   document.getElementById("summarySymbol").innerText = document.getElementById("symbol").value || "-";
-  document.getElementById("summaryQuantity").innerText = document.getElementById("quantity").value || "-";
-  document.getElementById("order-value").innerText = 
-  ((document.getElementById("quantity").value)*(document.getElementById("price").value));
+  document.getElementById("summaryQuantity").innerText = qty || "-";
+  document.getElementById("order-value").innerText = `Rs. ${totalVal}`;
 }
 
 function updatePriceLabel()
@@ -246,6 +268,15 @@ function updatePriceLabel()
       priceLabel.innerText = "Limit Price *";
       priceInput.placeholder = "Enter Limit Price";
     }
+}
+
+function updateCurrentPrice(symbol)
+{
+  let currPriceField = document.getElementById("curr-price");
+  if (!symbol) { currPriceField.value = ""; return; }
+
+  let prices = getPriceData(symbol);
+  currPriceField.value = prices.length > 0 ? prices[prices.length - 1] : "";
 }
 
 function validateOrder()
@@ -276,7 +307,7 @@ function validateOrder()
 function getMockDashboardData()
 {
   return {
-    balance: 125430.50, pnl: 1284.75, holdings: 6,
+    balance: 125430, pnl: 1284, holdings: 3,
     trades: [
       { symbol: "WTL", action: "BUY", quantity: 50, price: 12.35, orderValue: 50*12.35, status: "Filled" },
       { symbol: "OGDC", action: "SELL", quantity: 20, price: 88.10, orderValue: 20*88.10, status: "Filled" },
@@ -291,10 +322,10 @@ function getMockDashboardData()
 
 function renderDashboard(data)
 {
-  document.getElementById("stat-balance").innerText = `$${data.balance.toLocaleString()}`;
+  document.getElementById("stat-balance").innerText = `Rs. ${data.balance.toLocaleString()}`;
 
   let pnlEl = document.getElementById("stat-pnl");
-  pnlEl.innerText = `${data.pnl >= 0 ? "+" : ""}$${data.pnl.toLocaleString()}`;
+  pnlEl.innerText = `${data.pnl >= 0 ? "+" : ""}Rs. ${data.pnl.toLocaleString()}`;
   pnlEl.style.color = data.pnl >= 0 ? "darkgreen" : "darkred";
 
   document.getElementById("stat-holdings").innerText = data.holdings;
@@ -352,7 +383,7 @@ function getPriceData(symbol, rsiPeriod = 14)
     if (mockData && mockData.trades) { mockDataTrades = mockData.trades; }
   } 
 
-  let allUserTrades = [...realOrders, ...tradeHistory, ...mockDataTrades];
+  let allUserTrades = [...mockDataTrades, ...[...tradeHistory].reverse(), ...[...realOrders].reverse()];
 
   let symbolTrades = allUserTrades.filter(t => t.symbol && t.symbol.toUpperCase() === symbolUpper);
   let userPrices = symbolTrades.map(t => parseFloat(t.price)).filter(p => !isNaN(p));
@@ -378,40 +409,39 @@ function getPriceData(symbol, rsiPeriod = 14)
 
 function calculateRSI(prices, period = 14)
 {
-  if(!prices || period.length <= period) return 50;
+  if(!prices || prices.length <= period) return 50;
 
   let gains = 0, losses = 0;
   for(let i=1; i<=period; i++)
   {
     let difference = prices[i] - prices[i - 1];
-
     if(difference >= 0) { gains += difference; }
     else { losses += Math.abs(difference); }
-
-    let avgGain = gains/period;
-    let avgLoss= losses/period;
-
-    for(let i = period + 1; i < prices.length; i++)
-    {
-      let difference = prices[i] - prices[i - 1];
-      if(difference >= 0) 
-      { 
-        avgGain = (avgGain * (period - 1) + difference) / period ;
-        avgLoss = (avgLoss * (period - 1)) / period;
-      }
-      else 
-      { 
-        avgGain = (avgGain * (period - 1)) / period;
-        avgLoss = (avgLoss * (period - 1) + Math.abs(difference)) / period ;
-      }
-    }
-
-    if(avgLoss == 0) return 100;
-    let rs = avgGain / avgLoss;
-    let rsi = 100 - (100 / (1 + rs));
-
-    return parseFloat(rsi.toFixed(2));
   }
+    
+  let avgGain = gains/period;
+  let avgLoss= losses/period;
+
+  for(let i = period + 1; i < prices.length; i++)
+  {
+    let difference = prices[i] - prices[i - 1];
+    if(difference >= 0) 
+    { 
+      avgGain = (avgGain * (period - 1) + difference) / period ;
+      avgLoss = (avgLoss * (period - 1)) / period;
+    }
+    else 
+    { 
+      avgGain = (avgGain * (period - 1)) / period;
+      avgLoss = (avgLoss * (period - 1) + Math.abs(difference)) / period ;
+    }
+  }
+
+  if(avgLoss == 0) return 100;
+  let rs = avgGain / avgLoss;
+  let rsi = 100 - (100 / (1 + rs));
+
+  return parseFloat(rsi.toFixed(2));
 }
 
 function RSI_Analysis()
@@ -426,7 +456,7 @@ function RSI_Analysis()
   if(typeof getMockDashboardData == "function")
   {
     let mockData = getMockDashboardData();
-    if(mockData && mockData.trades) { mockData = mockData.trades; }  
+    if(mockData && mockData.trades) { mockDataTrades = mockData.trades; }  
   }
 
   let allTrades = [...realOrders, ...tradeHistory, ...mockDataTrades];
@@ -443,9 +473,9 @@ function RSI_Analysis()
   uniqueSymbols.forEach(symbol => { 
     let matchedStrategy = configuredStrategies.find(s => s.instrument && s.instrument.toUpperCase() === symbol);
 
-    let rsiPeriod = matchedStrategy ? parseInt(matchedStrategy.rsi_period) : 14;
-    let overBought = matchedStrategy ? parseInt(matchedStrategy.over_bought) : 70;
-    let overSold = matchedStrategy ? parseInt(matchedStrategy.over_sold) : 30;
+    let rsiPeriod = (matchedStrategy && !isNaN(parseInt(matchedStrategy.rsi_period))) ? parseInt(matchedStrategy.rsi_period) : 14;
+    let overBought = (matchedStrategy && !isNaN(parseInt(matchedStrategy.over_bought))) ? parseInt(matchedStrategy.over_bought) : 70;
+    let overSold = (matchedStrategy && !isNaN(parseInt(matchedStrategy.over_sold))) ? parseInt(matchedStrategy.over_sold) : 30;
 
     let prices = getPriceData(symbol, rsiPeriod);
     let currentRSI = calculateRSI(prices, rsiPeriod);
@@ -486,7 +516,7 @@ function RSI_Analysis()
         </div>
         <div class="rsi-stat">
           <span class="label">Latest Price:</span>
-          <span class="value">$${lastPrice}</span>
+          <span class="value">Rs. ${lastPrice}</span>
         </div>
         <p class="reasoning-text">${reasoning}</p>
       </div>`;
@@ -504,6 +534,8 @@ function calculateSMA (prices, period, targetIndex = prices.length - 1)
   for (let i = targetIndex - period + 1; i <= targetIndex; i++) { sum += prices[i]; }
   return parseFloat((sum / period).toFixed(2));
 }
+
+/* ---------- CrossOver Analysis -------------*/
 
 function CrossOverAnalysis() 
 {
@@ -533,81 +565,91 @@ function CrossOverAnalysis()
   let configuredStrategies = typeof getStrategy === "function" ? getStrategy() : [];
 
   uniqueSymbols.forEach(symbol => {
-  let matchedStrategy = configuredStrategies.find(s => s.instrument && s.instrument.toUpperCase() === symbol);
+    // Find matching strategy for the symbol that uses CrossOver
+    let matchedStrategy = configuredStrategies.find(s => 
+      s.instrument && s.instrument.toUpperCase() === symbol && s.indicator === "CrossOver"
+    );
 
-  // Retrieve Fast & Slow periods (defaults to 5-period Fast and 20-period Slow if not configured)
-  let fastPeriod = matchedStrategy ? parseInt(matchedStrategy.fast_period || matchedStrategy.short_ma) || 5 : 5;
-  let slowPeriod = matchedStrategy ? parseInt(matchedStrategy.slow_period || matchedStrategy.long_ma) || 20 : 20;
+    // Dynamic extraction: read user-configured Fast & Slow periods, fallback to 5 and 20 if unconfigured
+    let fastPeriod = matchedStrategy ? parseInt(matchedStrategy.fast_period) : 5;
+    let slowPeriod = matchedStrategy ? parseInt(matchedStrategy.slow_period) : 20;
 
-  // Ensure periods are valid
-  if (fastPeriod >= slowPeriod) { fastPeriod = 5; slowPeriod = 20; }
+    // Safety checks for NaN or invalid configuration
+    if (isNaN(fastPeriod) || fastPeriod <= 0) fastPeriod = 5;
+    if (isNaN(slowPeriod) || slowPeriod <= 0) slowPeriod = 20;
+    if (fastPeriod >= slowPeriod) { fastPeriod = 5; slowPeriod = 20; }
 
-  // Fetch price history (pad using slowPeriod so we have enough data points)
-  let prices = getPriceData(symbol, slowPeriod);
-  let lastPrice = prices[prices.length - 1];
+    // Fetch price history (ensure array has enough data points for slowPeriod)
+    let prices = getPriceData(symbol, slowPeriod);
+    if (!prices || prices.length === 0) return;
 
-  // Current indicators (at index t)
-  let currentFast = calculateSMA(prices, fastPeriod, prices.length - 1);
-  let currentSlow = calculateSMA(prices, slowPeriod, prices.length - 1);
+    let lastPrice = prices[prices.length - 1];
 
-  // Previous indicators (at index t-1) to detect state flips
-  let prevFast = calculateSMA(prices, fastPeriod, prices.length - 2);
-  let prevSlow = calculateSMA(prices, slowPeriod, prices.length - 2);
+    // Current indicators (at index t)
+    let currentFast = calculateSMA(prices, fastPeriod, prices.length - 1);
+    let currentSlow = calculateSMA(prices, slowPeriod, prices.length - 1);
 
-  let recommendation = "HOLD";
-  let badgeClass = "hold-badge";
-  let reasoning = `Fast SMA (${currentFast}) and Slow SMA (${currentSlow}) are tracking smoothly without a state flip.`;
+    // Previous indicators (at index t-1) to detect crossovers
+    let prevFast = calculateSMA(prices, fastPeriod, prices.length - 2);
+    let prevSlow = calculateSMA(prices, slowPeriod, prices.length - 2);
 
-  // 1. Golden Cross Check (Fast crosses ABOVE Slow)
-  if (prevFast <= prevSlow && currentFast > currentSlow) 
-  {
-    recommendation = "BUY";
-    badgeClass = "buy-badge";
-    reasoning = `Golden Cross! Fast SMA (${currentFast}) crossed above Slow SMA (${currentSlow}), indicating bullish momentum.`;
-  } 
-  
-  // 2. Death Cross Check (Fast crosses BELOW Slow)
-  else if (prevFast >= prevSlow && currentFast < currentSlow) 
-  {
-    recommendation = "SELL";
-    badgeClass = "sell-badge";
-    reasoning = `Death Cross! Fast SMA (${currentFast}) crossed below Slow SMA (${currentSlow}), indicating bearish momentum.`;
-  }
-        
-  // 3. Trend Alignment Warning (Fast is above Slow, but didn't cross *on this exact tick*)
-  else if (currentFast > currentSlow) 
-  {  reasoning = `Bullish Trend: Fast SMA (${currentFast}) is above Slow SMA (${currentSlow}). Already in an uptrend.`; } 
-  else if (currentFast < currentSlow) 
-  {  reasoning = `Bearish Trend: Fast SMA (${currentFast}) is below Slow SMA (${currentSlow}). Already in a downtrend.`; }
+    let recommendation = "HOLD";
+    let badgeClass = "hold-badge";
+    let reasoning = `Fast SMA (${currentFast}) and Slow SMA (${currentSlow}) are tracking smoothly without a crossover.`;
 
-  // Generate Card
-  let card = document.createElement("div");
-  card.className = "crossover-card";
-  card.innerHTML = `
-    <div class="crossover-card-header">
-      <span class="symbol-title">${symbol}</span>
-      <span class="signal-badge ${badgeClass}">${recommendation}</span>
-    </div>
-    <div class="crossover-card-body">
-      <div class="crossover-stat">
-        <span class="label">Fast SMA (${fastPeriod}-ticks):</span>
-        <span class="value"><strong>${currentFast ?? "N/A"}</strong></span>
+    // 1. Golden Cross Check (Fast crosses ABOVE Slow)
+    if (prevFast != null && prevSlow != null && prevFast <= prevSlow && currentFast > currentSlow) 
+    {
+      recommendation = "BUY";
+      badgeClass = "buy-badge";
+      reasoning = `Golden Cross! Fast SMA (${currentFast}) crossed above Slow SMA (${currentSlow}), signaling bullish momentum.`;
+    } 
+    
+    // 2. Death Cross Check (Fast crosses BELOW Slow)
+    else if (prevFast != null && prevSlow != null && prevFast >= prevSlow && currentFast < currentSlow) 
+    {
+      recommendation = "SELL";
+      badgeClass = "sell-badge";
+      reasoning = `Death Cross! Fast SMA (${currentFast}) crossed below Slow SMA (${currentSlow}), signaling bearish momentum.`;
+    }
+          
+    // 3. Trend Continuation Check
+    else if (currentFast > currentSlow) 
+    {  reasoning = `Bullish Trend: Fast SMA (${currentFast}) is above Slow SMA (${currentSlow}). Currently in an uptrend.`; }
+    else if (currentFast < currentSlow) 
+    {  reasoning = `Bearish Trend: Fast SMA (${currentFast}) is below Slow SMA (${currentSlow}). Currently in a downtrend.`; }
+
+    // Render CrossOver Card
+    let card = document.createElement("div");
+    card.className = "crossover-card";
+    card.innerHTML = `
+      <div class="crossover-card-header">
+        <span class="symbol-title">${symbol}</span>
+        <span class="signal-badge ${badgeClass}">${recommendation}</span>
       </div>
-      <div class="crossover-stat">
-        <span class="label">Slow SMA (${slowPeriod}-ticks):</span>
-        <span class="value"><strong>${currentSlow ?? "N/A"}</strong></span>
-      </div>
-      <div class="crossover-stat">
-        <span class="label">Latest Price:</span>
-        <span class="value">$${lastPrice}</span>
-      </div>
-      <p class="reasoning-text">${reasoning}</p>
-    </div>`;
-  container.appendChild(card); });
+      <div class="crossover-card-body">
+        <div class="crossover-stat">
+          <span class="label">Fast SMA (${fastPeriod}-period):</span>
+          <span class="value"><strong>${currentFast ?? "N/A"}</strong></span>
+        </div>
+        <div class="crossover-stat">
+          <span class="label">Slow SMA (${slowPeriod}-period):</span>
+          <span class="value"><strong>${currentSlow ?? "N/A"}</strong></span>
+        </div>
+        <div class="crossover-stat">
+          <span class="label">Latest Price:</span>
+          <span class="value">Rs. ${lastPrice}</span>
+        </div>
+        <p class="reasoning-text">${reasoning}</p>
+      </div>`;
+    container.appendChild(card); 
+  });
 }
 
 
 /* ------------------- Configure Strategy ------------- */
+
+document.getElementById("indicator").addEventListener("change",toggleIndicatorFields)
 
 function showStrategy()
 {
@@ -615,27 +657,54 @@ function showStrategy()
   renderConfigureStrategy();
 }
 
+function toggleIndicatorFields()
+{
+  let selectedIndicator = document.getElementById("indicator").value;
+  let rsiFields = document.getElementById("rsi-fields");
+  let crossoverFields = document.getElementById("crossover-fields");
+
+  if(selectedIndicator == "CrossOver")
+  {
+    rsiFields.style.display="none";
+    crossoverFields.style.display="flex";
+  }
+  else
+  {
+    rsiFields.style.display="flex";
+    crossoverFields.style.display="none";
+  }
+}
+
 function CreateStrategy()
 {
   let errors = validateStrategy();
-  if (errors.length > 0)
-  {
-    alert("Please fix the following:\n- " + errors.join("\n- "));
-    return;
-  }
+  if (errors.length > 0) { alert("Please fix the following:\n- " + errors.join("\n- ")); return; }
 
   let name = document.getElementById("name").value;
+  let indicator = document.getElementById("indicator").value;
   let instrument = document.getElementById("instrument").value;
-  let time_frame = document.getElementById("time").value;
   let position_size = document.getElementById("position-size").value;
-  let rsi_period = document.getElementById("rsi-period").value;
-  let over_bought = document.getElementById("over-bought").value;
-  let over_sold = document.getElementById("over-sold").value;
 
-  let strategy = { name: name, instrument: instrument, time_frame: time_frame, positon_size: position_size,
-  rsi_period: rsi_period, over_bought: over_bought, over_sold: over_sold, status: "Stopped" };
+  let strategy = { id:"strat_"+ Date.now(), name: name, instrument: instrument, indicator:indicator,
+  position_size: position_size, performance:"+0.0%", status: "running" };
+
+  if(indicator=="RSI")
+  {
+    strategy.time_frame = document.getElementById("time").value;
+    strategy.rsi_period = document.getElementById("rsi-period").value;
+    strategy.over_bought = document.getElementById("over-bought").value;
+    strategy.over_sold = document.getElementById("over-sold").value;
+  }
+  else if(indicator=="CrossOver")
+  {
+    strategy.time_frame = document.getElementById("crossover-time").value;
+    strategy.fast_period = document.getElementById("fast-period").value;
+    strategy.slow_period = document.getElementById("slow-period").value;
+  }
+
   saveStrategy(strategy);
   renderConfigureStrategy();
+  refreshStrategyList();
   resetStrategy();
 }
 
@@ -643,16 +712,25 @@ function resetStrategy()
 {
   document.getElementById("name").value="";
   document.getElementById("instrument").value="";
-  document.getElementById("time").value="";
   document.getElementById("position-size").value="";
+
+  document.getElementById("time").value="";
   document.getElementById("rsi-period").value="";
   document.getElementById("over-bought").value="";
   document.getElementById("over-sold").value="";
+
+  document.getElementById("crossover-time").value="";
+  document.getElementById("fast-period").value="";
+  document.getElementById("slow-period").value="";
+
+  document.getElementById("indicator").value="";
+  toggleIndicatorFields();
 }
 
 function validateStrategy()
 {
   let errors = [];
+  let indicator = document.getElementById("indicator").value;
 
   if (!document.getElementById("name").value.trim())
     errors.push("Enter Strategy name");
@@ -660,22 +738,48 @@ function validateStrategy()
   if (!document.getElementById("instrument").value.trim())
     errors.push("Enter Instrument type");
 
-   if (!document.getElementById("position-size").value.trim())
+  if (!document.getElementById("position-size").value.trim())
     errors.push("Enter Position Size");
 
+
+  if(indicator=="RSI")
+  {
     if (!document.getElementById("time").value)
-    errors.push("Select a time frame");
+      errors.push("Select a Time Frame");
 
-  if (!document.getElementById("rsi-period").value || Number(document.getElementById("rsi-period").value) <= 0)
-    errors.push("Enter valid RSI Period");
+    if (!document.getElementById("rsi-period").value || Number(document.getElementById("rsi-period").value) <= 0)
+      errors.push("Enter valid RSI Period");
 
-  if (!document.getElementById("over-bought").value || Number(document.getElementById("over-bought").value) <= 0 || 
-  Number(document.getElementById("over-bought").value) >= 100)
-    errors.push("Enter valid threshold");
+    let overBought = Number(document.getElementById("over-bought").value);
+    let overSold = Number(document.getElementById("over-sold").value);
 
-  if (!document.getElementById("over-sold").value || Number(document.getElementById("over-sold").value) <= 0 || 
-  Number(document.getElementById("over-sold").value) >= 100)
-    errors.push("Enter valid threshold");
+    if (!document.getElementById("over-bought").value || Number(document.getElementById("over-bought").value) <= 0 || 
+    Number(document.getElementById("over-bought").value) >= 100)
+      errors.push("Enter valid threshold");
+
+    if (!document.getElementById("over-sold").value || Number(document.getElementById("over-sold").value) <= 0 || 
+    Number(document.getElementById("over-sold").value) >= 100)
+      errors.push("Enter valid threshold");
+
+    if(overSold >= overBought) { errors.push("Oversold threshold must be strictly lower than Overbought threshold"); }
+  }
+
+  else if(indicator="CrossOver")
+  {
+    if (!document.getElementById("crossover-time").value)
+      errors.push("Select a Time Frame");
+
+    let fastPeriod = Number(document.getElementById("fast-period").value); 
+    let slowPeriod = Number(document.getElementById("fast-period").value); 
+
+    if(!fastPeriod && fastPeriod<=0)
+      errors.push("Enter valid Fast MA Period")
+
+    if(!slowPeriod && slowPeriod<=0)
+      errors.push("Enter valid Slow MA Period");
+
+    if(fastPeriod>slowPeriod) { errors.push("Fast MA Period must be strictly smaller than Slow MA Period"); }
+  }
 
   return errors;
 }
@@ -688,7 +792,10 @@ function renderConfigureStrategy()
 
   tbody.innerHTML="";
   strategies.forEach(strategy => {
-  let row = document.createElement("tr");
+    let row = document.createElement("tr");
+
+    let periodInfo = strategy.indicator === "CrossOver" ? `CrossOver (${strategy.fast_period}/${strategy.slow_period})`
+    : `RSI (${strategy.rsi_period})`;
     row.innerHTML = `
       <td>${strategy.name}</td>
       <td>${strategy.instrument}</td>
@@ -703,19 +810,51 @@ function refreshStrategyList()
   let strategyList = document.getElementById("strategy-list");
   if(!strategyList) return;
 
-  let dashboardData = getMockDashboardData();
-  let strategies = [...getStrategy(), ...dashboardData.strategies];
+  let userStrategies = getStrategy();
+  if(userStrategies.length === 0)
+  {
+    let dashboardData = getMockDashboardData();
+    userStrategies = dashboardData.strategies.map((s,index) => ({ id:"mock_"+index, ...s}));
+  }
 
   strategyList.innerHTML = "";
-  strategies.forEach(strategy => {
+  userStrategies.forEach(strategy => {
     let card = document.createElement("div");
     card.className = "strategy-card";
+
+    let status = (strategy.status || "Stopped").toLowerCase();
+    let isRunning = status === "running";
+
     card.innerHTML = `
-      <span>${strategy.name}</span>
-      <span>${strategy.performance ?? "Not started"}</span>
-      <span class="status-badge status-${strategy.status?.toLowerCase()}">${strategy.status}</span>`;
+    <div style="display: flex; flex-direction: column;">
+      <strong>${strategy.name}</strong>
+      <small style="color: #444;">${strategy.instrument || 'N/A'} • ${strategy.indicator || ''}</small>
+    </div>
+    <span>${strategy.performance || '+0.0%'}</span>
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span class="status-badge status-${status}">${isRunning ? "Running" : "Stopped"}</span>
+      <button type="button" onclick="toggleStrategyStatus('${strategy.id}')" style="padding: 4px 8px; font-size: 0.75rem;">
+        ${isRunning ? "Stop" : "Start"}
+      </button>
+    </div>`;
     strategyList.appendChild(card);
   });
+
+  function toggleStrategyStatus(strategyId)
+  {
+    let strategies = getStrategy();
+    let target = strategies.find(s => s.id === strategyId);
+    if (target) 
+    {
+      // Toggle state locally
+      target.status = (target.status === "running") ? "stopped" : "running";
+      localStorage.setItem("strategies", JSON.stringify(strategies));
+    }
+  
+    // Re-render UI
+    refreshStrategyList();
+    renderConfigureStrategy();
+  }
 }
 
 

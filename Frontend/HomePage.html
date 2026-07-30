@@ -39,7 +39,7 @@
                     <section class="stat-cards">
                         <div class="card">
                             <span class="stat-label">Balance</span>
-                            <span class="stat-value" id="stat-balance">$--</span>
+                            <span class="stat-value" id="stat-balance">Rs. --</span>
                         </div>
                         <div class="card">
                             <span class="stat-label">P&L (Today)</span>
@@ -115,28 +115,53 @@
                     <div class="strategy-form">
                         <form method="post">
                             <div>
+                                <label for="indicator">Indicator:
+                                    <select id="indicator">
+                                        <option value="" disabled selected hidden>Select Indicator</option></option>
+                                        <option value="RSI">RSI</option>
+                                        <option value="CrossOver">Cross-Over</option>
+                                    </select>
+                                </label>
                                 <label for="name">Strategy Name:<input type="text" id="name"></label>
                                 <label for="instrument">Instrument:<input type="text" id="instrument"></label>
                                 <label for="position-size">Position Size:<input type="number" id="position-size"></label>
-                                <label for="indicator">Indicator:
-                                    <select id="indicator">
-                                        <option>RSI</option>
-                                    </select>
-                                </label>
                             </div>
-                            <div>
-                                <label for="time">Time Frame:
+
+                            <!-- Dynamic Container Row -->
+                            <div id="dynamic-fields-container">
+
+                                <!-- RSI Inputs (Default Display) -->
+                                 <div id="rsi-fields" style="display:flex; gap:20px; width:100%;">
+                                    <label for="time">Time Frame:
                                     <select id="time">
+                                        <option value="" disabled selected hidden>Select Time Frame</option>
                                         <option>30 minutes</option>
                                         <option>1 hour</option>
                                         <option>8 hours</option>
                                         <option>12 hours</option>
                                         <option>1 day</option>
                                     </select>
-                                </label>
-                                <label for="rsi-period">RSI Period:<input type="number" id="rsi-period"></label>
-                                <label for="over-bought">Overbought Threshold:<input type="number" id="over-bought"></label>
-                                <label for="over-sold">Oversold Threshold:<input type="number" id="over-sold"></label>
+                                    </label>
+                                    <label for="rsi-period">RSI Period:<input type="number" id="rsi-period"></label>
+                                    <label for="over-bought">Overbought Threshold:<input type="number" id="over-bought"></label>
+                                    <label for="over-sold">Oversold Threshold:<input type="number" id="over-sold"></label>
+                                 </div>
+
+                                 <!-- CrossOver Inputs (Hidden by Default)-->
+                                 <div id="crossover-fields" style="display:none; gap:20px; width:100%;">
+                                    <label for="crossovertime">Time Frame:
+                                        <select id="crossover-time">
+                                            <option value="" disabled selected hidden>Select Time Frame</option>
+                                            <option>30 minutes</option>
+                                            <option>1 hour</option>
+                                            <option>8 hours</option>
+                                            <option>12 hours</option>
+                                            <option>1 day</option>
+                                        </select>
+                                    </label>
+                                    <label for="fast-period">Fast MA Period:<input type="number" id="fast-period" placeholder="e.g. 5"></label>
+                                    <label for="slow-period">Slow MA Period:<input type="number" id="slow-period" placeholder="e.g. 20"></label>
+                                </div>
                             </div>
                             <button type="button" onclick="CreateStrategy()">Create</button>
                         </form>
@@ -147,7 +172,7 @@
                                 <tr>
                                     <th>Strategy Name</th>
                                     <th>Instrument</th>
-                                    <th>RSI Period</th>
+                                    <th>Indicator Period</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -193,7 +218,7 @@
                             <button type="button" class="ordertype" id="sellBtn">SELL</button>
                         </div>
                     </label>
-                    <label for="volume">Quantity(Shares) *<input type="number" id="quantity" placeholder="Enter Shares"></label>
+                    <label for="quantity">Quantity(Shares) *<input type="number" id="quantity" placeholder="Enter Shares"></label>
                 </div>
 
                 <!-- RIGHT COLUMN -->

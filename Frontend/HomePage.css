@@ -74,8 +74,9 @@ nav ul li
     border-bottom: 1px solid rgba(0, 0, 0, 0.5);
 }
 
+nav ul li:hover { background-color: lemonchiffon; }
+nav ul li.active { background-color: #ffe680; border-left: 4px solid #333; }
 ul li a { color:black; text-decoration:none; display: block; font-weight:500; }
-nav ul li.active, nav ul li:hover { background-color:lemonchiffon; }
 
 #button 
 { 
@@ -150,7 +151,6 @@ input
     display: grid;
     max-width:650px;
     text-align: left;
-    margin-left:400px;
     border-radius: 12px;
     margin-top:5px;
     margin-bottom:5px;
@@ -565,7 +565,8 @@ input
 
     /* Toogle nav on hover */
     .nav-wrapper:hover .nav-menu, .nav-menu:hover { display: flex; }
-    
+    .nav-menu.mobile-open { display: flex; }
+
     .hamburger
     {
         width: 28px;
