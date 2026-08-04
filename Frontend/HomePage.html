@@ -20,10 +20,9 @@
                 <nav class="nav-menu">
                     <ul>
                         <li><a href="#" id="nav-dashboard">Dashboard</a></li>
-                        <li><a href="#" id="nav-testing">Forward Testing</a></li>
+                        <li><a href="#" id="nav-instruments">Trading Instruments</a></li>
                         <li><a href="#" id="nav-strategy">Configure Strategy</a></li>
-                        <li><a href="#">Set Risk Parameters</a></li>
-                        <li><a href="#">Track Order Status</a></li>
+                        <li><a href="#" id="nav-testing">Forward Testing</a></li>
                         <li><a href="#" id="nav-trade-history">Trade History</a></li>
                     </ul>
                     <div id="button">
@@ -82,6 +81,144 @@
                     </section>
                 </div>
 
+                <!-- Trading Instruments -->
+                <section class="view-section" id="instruments-section" style="display:none;">
+                    <h3>Trading Instruments</h3>
+                    <div class="table-wrapper">
+                        <table class="trade-table">
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Type</th>
+                                    <th>Latest Price</th>
+                                    <th>24h Trend</th>
+                                    <th>RSI Signal</th>
+                                    <th>CrossOver Signal</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="instruments-table-body">
+                                <!-- Instrument rows injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!--   Configure Strategy   -->
+                <section class="view-section" id="strategy-section" style="display: none;">
+                    <div class="strategy-container">
+                        
+                        <!-- Form Card -->
+                        <div class="strategy-card">
+                            <div class="card-header">
+                                <h2>Configure Strategy</h2>
+                                <p>Set up your technical indicators and parameters</p>
+                            </div>
+                            <form method="post" class="strategy-form" id="strategy-form">
+                                <!-- General Settings Section -->
+                                <div class="form-section">
+                                    <h3 class="section-title">General Settings</h3>
+                                    <div class="form-grid">
+                                        <div class="field-group">
+                                            <label for="indicator">Indicator:</label>
+                                            <select id="indicator">
+                                                <option value="" disabled selected hidden>Select Indicator</option>
+                                                <option value="RSI">RSI</option>
+                                                <option value="CrossOver">Cross-Over</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="name">Strategy Name</label>
+                                            <input type="text" id="name" placeholder="e.g. BTC Breakout">
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="instrument">Instrument</label>
+                                            <input type="text" id="instrument" placeholder="e.g. BTC/USDT">
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="position-size">Position Size</label>
+                                            <input type="number" id="position-size" placeholder="1.0">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Container Section -->
+                                <div class="form-section" id="dynamic-fields-container">
+                                    <h3 class="section-title">Indicator Parameters</h3>
+                                    
+                                    <!-- RSI Inputs (Default Display) -->
+                                    <div id="rsi-fields" class="form-grid dynamic-group">
+                                        <div class="field-group">
+                                            <label for="time">Time Frame:</label>
+                                            <select id="time">
+                                                <option value="" disabled selected hidden>Select Time</option>
+                                                <option>30 minutes</option>
+                                                <option>1 hour</option>
+                                                <option>8 hours</option>
+                                                <option>12 hours</option>
+                                                <option>1 day</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="rsi-period">RSI Period</label>
+                                            <input type="number" id="rsi-period" placeholder="e.g. 14">
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="over-bought">Overbought Threshold</label>
+                                            <input type="number" id="over-bought" placeholder="e.g. 70">
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="over-sold">Oversold Threshold</label>
+                                            <input type="number" id="over-sold" placeholder="e.g. 30">
+                                        </div>
+                                    </div>
+
+                                    <!-- CrossOver Inputs (Hidden by Default)-->
+                                    <div id="crossover-fields" class="form-grid dynamic-group is-hidden">
+                                        <div class="field-group">
+                                            <label for="crossover-time">Time Frame</label>
+                                            <select id="crossover-time">
+                                                <option value="" disabled selected hidden>Select Time</option>
+                                                <option>30 minutes</option>
+                                                <option>1 hour</option>
+                                                <option>8 hours</option>
+                                                <option>12 hours</option>
+                                                <option>1 day</option>
+                                            </select>
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="fast-period">Fast MA Period</label>
+                                            <input type="number" id="fast-period" placeholder="e.g. 5">
+                                        </div>
+                                        <div class="field-group">
+                                            <label for="slow-period">Slow MA Period</label>
+                                            <input type="number" id="slow-period" placeholder="e.g. 20">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="button" class="btn-primary" onclick="CreateStrategy()">Create</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Strategy Data Table -->
+                        <div class="table-wrapper" id="strat-tab">
+                            <table class="strategy-table">
+                                <thead>
+                                    <tr>
+                                        <th>Strategy Name</th>
+                                        <th>Instrument</th>
+                                        <th>Indicator Period</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="strategy-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
                 <!--   Forward Testing   -->
                 <section id="testing-section" class="view-section" style="display:none;">
 
@@ -101,83 +238,12 @@
                         <!-- CrossOver Recommendation Cards Injected By JS -->
                     </div>
 
-                    <!---  Analysis --->
+                    <!--  Analysis -->
                     <div>
-                        <h2>Technical Analysis</h2>
+                        <!-- <h2>Technical Analysis</h2> -->
                     </div>
                     <div>
                         <!-- Recommendation Cards Injected By JS -->
-                    </div>
-                </section>
-
-                <!--   Configure Strategy   -->
-                <section class="view-section" id="strategy-section" style="display: none;">
-                    <div class="strategy-form">
-                        <form method="post">
-                            <div>
-                                <label for="indicator">Indicator:
-                                    <select id="indicator">
-                                        <option value="" disabled selected hidden>Select Indicator</option></option>
-                                        <option value="RSI">RSI</option>
-                                        <option value="CrossOver">Cross-Over</option>
-                                    </select>
-                                </label>
-                                <label for="name">Strategy Name:<input type="text" id="name"></label>
-                                <label for="instrument">Instrument:<input type="text" id="instrument"></label>
-                                <label for="position-size">Position Size:<input type="number" id="position-size"></label>
-                            </div>
-
-                            <!-- Dynamic Container Row -->
-                            <div id="dynamic-fields-container">
-
-                                <!-- RSI Inputs (Default Display) -->
-                                 <div id="rsi-fields" style="display:flex; gap:20px; width:100%;">
-                                    <label for="time">Time Frame:
-                                    <select id="time">
-                                        <option value="" disabled selected hidden>Select Time Frame</option>
-                                        <option>30 minutes</option>
-                                        <option>1 hour</option>
-                                        <option>8 hours</option>
-                                        <option>12 hours</option>
-                                        <option>1 day</option>
-                                    </select>
-                                    </label>
-                                    <label for="rsi-period">RSI Period:<input type="number" id="rsi-period"></label>
-                                    <label for="over-bought">Overbought Threshold:<input type="number" id="over-bought"></label>
-                                    <label for="over-sold">Oversold Threshold:<input type="number" id="over-sold"></label>
-                                 </div>
-
-                                 <!-- CrossOver Inputs (Hidden by Default)-->
-                                 <div id="crossover-fields" style="display:none; gap:20px; width:100%;">
-                                    <label for="crossovertime">Time Frame:
-                                        <select id="crossover-time">
-                                            <option value="" disabled selected hidden>Select Time Frame</option>
-                                            <option>30 minutes</option>
-                                            <option>1 hour</option>
-                                            <option>8 hours</option>
-                                            <option>12 hours</option>
-                                            <option>1 day</option>
-                                        </select>
-                                    </label>
-                                    <label for="fast-period">Fast MA Period:<input type="number" id="fast-period" placeholder="e.g. 5"></label>
-                                    <label for="slow-period">Slow MA Period:<input type="number" id="slow-period" placeholder="e.g. 20"></label>
-                                </div>
-                            </div>
-                            <button type="button" onclick="CreateStrategy()">Create</button>
-                        </form>
-                    </div>
-                    <div class="table-wrapper">
-                        <table class="strategy-table">
-                            <thead>
-                                <tr>
-                                    <th>Strategy Name</th>
-                                    <th>Instrument</th>
-                                    <th>Indicator Period</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="strategy-table-body"></tbody>
-                        </table>
                     </div>
                 </section>
 
