@@ -343,12 +343,13 @@ input:focus { outline:none; border-color: #6c8ee0; }
     flex-direction: column;
 }
 
-.strategy-card
+.strategy-list .strategy-card
 {
-    padding: 15px 20px;
     display: flex;
+    padding: 15px 20px;
     border-radius: 10px;
     align-items: center;
+    flex-direction: row;
     justify-content: space-between;
     background-color: rgb(110, 158, 246);
 }
@@ -406,12 +407,11 @@ input:focus { outline:none; border-color: #6c8ee0; }
 
 }
 
-.strategy-card 
+.strategy-container .strategy-card 
 {
     width: 100%;
     padding: 24px;
     display: flex;
-    margin-right: 0;
     max-width: 500px;
     flex: 1 1 450px;
     border-radius: 12px;
@@ -502,7 +502,7 @@ input:focus { outline:none; border-color: #6c8ee0; }
 }
 
 /* Dynamic Display Toggle */
-.dynamic-group.is-hidden { display: none; }
+.dynamic-group.is-hidden { display: none !important; }
 
 .form-actions 
 {
