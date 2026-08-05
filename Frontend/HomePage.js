@@ -938,21 +938,9 @@ function renderTradeHistory() {
   });
 }
 
-function refreshLiveTrades() {
+function refreshLiveTrades() 
+{
   let tbody = document.getElementById("trade-table-body");
   if (!tbody) return;
   renderDashboard();
-
-  tbody.innerHTML = "";
-  trades.forEach(trade => {
-    let row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${trade.symbol}</td>
-      <td>${trade.action}</td>
-      <td>${trade.quantity}</td>
-      <td>${trade.price}</td>
-      <td>${trade.orderValue}</td>
-      <td>${trade.status}</td>`;
-    tbody.appendChild(row);
-  });
 }
