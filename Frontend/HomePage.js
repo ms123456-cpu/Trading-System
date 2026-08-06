@@ -181,11 +181,13 @@ function Confirm() {
   let symbol = document.getElementById("summarySymbol").innerText;
   let quantity = document.getElementById("summaryQuantity").innerText;
   let orderValue = document.getElementById("order-value").innerText;
+
   let price = document.getElementById("price").value;
+  let orderStatus = (type =="Market") ? "Filled" : "Pending";
 
   let order = {
     id: orderId, symbol: symbol, action: action, quantity: quantity,
-    price: price, orderValue: orderValue, status: type === "Market" ? "Filled" : "Pending", timestamp: Date.now()
+    price: price, orderValue: orderValue, status: orderStatus, timestamp: Date.now()
   };
   saveOrder(order);
 
@@ -299,6 +301,7 @@ function calculatePortfolioStats() {
   let allTrades = [...realOrders, ...tradeHistory];
 
   let currentBalance = INITIAL_BALANCE;
+  let totalHoldingsValue = 0;
   let holdingsMap = {};
 
   // Calculate cash flow and open inventory from executed trades
@@ -320,11 +323,20 @@ function calculatePortfolioStats() {
 
   // Count active symbols with positive share balance
   let openHoldingsCount = 0;
-  Object.keys(holdingsMap).forEach(symbol => { if (holdingsMap[symbol] > 0) openHoldingsCount++; });
+  Object.keys(holdingsMap).forEach(symbol => { 
+    if (holdingsMap[symbol] > 0) openHoldingsCount++;
+
+    let prices = getPriceData(symbol);
+    let LatestPrice = prices.length>0 ? prices[prices.length - 1] : 0;
+    totalHoldingsValue += (holdingsMap[symbol] * LatestPrice); 
+  });
+
+  let totalNetWorth = currentBalance + totalHoldingsValue;
+  let PNL = totalNetWorth - INITIAL_BALANCE;
 
   return {
     balance: currentBalance,
-    pnl: currentBalance - INITIAL_BALANCE,
+    pnl: PNL,
     holdings: openHoldingsCount
   };
 }
