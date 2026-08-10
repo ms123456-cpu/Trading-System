@@ -456,6 +456,8 @@ function quickTrade(symbol) {
 
 /* ------------------- Configure Strategy ------------- */
 
+let editingStrategyId = null;
+
 function showStrategy() {
   showView('strategy-section');
   renderConfigureStrategy();
@@ -480,6 +482,7 @@ function toggleIndicatorFields()
     crossoverFields.style.setProperty("display", "none", "important");
   }
 }
+
 function CreateStrategy() {
   let errors = validateStrategy();
   if (errors.length > 0) { alert("Please fix the following:\n- " + errors.join("\n- ")); return; }
@@ -487,35 +490,57 @@ function CreateStrategy() {
   let name = document.getElementById("name").value;
   let indicator = document.getElementById("indicator").value;
   let instrument = document.getElementById("instrument").value;
-  let position_size = document.getElementById("position-size").value;
+  let strategies = getStrategy();
 
-  let strategy = {
-    id: "strat_" + Date.now(), name: name, instrument: instrument, indicator: indicator,
-    position_size: position_size, performance: "+0.0%", status: "running"
-  };
+  if(editingStrategyId) {
+    let index = strategies.findIndex(s => s.id === editingStrategyId);
+    if (index !== -1) {
+      strategies[index].name = name;
+      strategies[index].instrument = instrument;
+      strategies[index].indicator = indicator;
 
-  if (indicator == "RSI") {
-    strategy.time_frame = document.getElementById("time").value;
-    strategy.rsi_period = document.getElementById("rsi-period").value;
-    strategy.over_bought = document.getElementById("over-bought").value;
-    strategy.over_sold = document.getElementById("over-sold").value;
+      if (indicator === "RSI") {
+        strategies[index].time_frame = document.getElementById("time").value;
+        strategies[index].rsi_period = document.getElementById("rsi-period").value;
+        strategies[index].over_bought = document.getElementById("over-bought").value;
+        strategies[index].over_sold = document.getElementById("over-sold").value;
+      } 
+      else if (indicator === "CrossOver") {
+        strategies[index].time_frame = document.getElementById("crossover-time").value;
+        strategies[index].fast_period = document.getElementById("fast-period").value;
+        strategies[index].slow_period = document.getElementById("slow-period").value;
+      }
+      localStorage.setItem("strategies", JSON.stringify(strategies));
+    }
   }
-  else if (indicator == "CrossOver") {
-    strategy.time_frame = document.getElementById("crossover-time").value;
-    strategy.fast_period = document.getElementById("fast-period").value;
-    strategy.slow_period = document.getElementById("slow-period").value;
+  else {
+    let strategy = { id: "strat_" + Date.now(), name: name, instrument: instrument,
+    indicator: indicator, performance: "+0.0%", status: "running" };
+
+    if (indicator == "RSI") {
+      strategy.time_frame = document.getElementById("time").value;
+      strategy.rsi_period = document.getElementById("rsi-period").value;
+      strategy.over_bought = document.getElementById("over-bought").value;
+      strategy.over_sold = document.getElementById("over-sold").value;
+    }
+    else if (indicator == "CrossOver") {
+      strategy.time_frame = document.getElementById("crossover-time").value;
+      strategy.fast_period = document.getElementById("fast-period").value;
+      strategy.slow_period = document.getElementById("slow-period").value;
+    }
+    saveStrategy(strategy);
   }
 
-  saveStrategy(strategy);
   renderConfigureStrategy();
   refreshStrategyList();
   resetStrategy();
 }
 
 function resetStrategy() {
+  editingStrategyId = null;
+
   document.getElementById("name").value = "";
   document.getElementById("instrument").value = "";
-  document.getElementById("position-size").value = "";
 
   document.getElementById("time").value = "";
   document.getElementById("rsi-period").value = "";
@@ -528,6 +553,9 @@ function resetStrategy() {
 
   document.getElementById("indicator").value = "";
   toggleIndicatorFields();
+
+  let submitBtn = document.querySelector("#strategy-form .btn-primary");
+  if (submitBtn) submitBtn.innerText = "Create";
 }
 
 function validateStrategy() {
@@ -539,10 +567,6 @@ function validateStrategy() {
 
   if (!document.getElementById("instrument").value.trim())
     errors.push("Enter Instrument type");
-
-  if (!document.getElementById("position-size").value.trim())
-    errors.push("Enter Position Size");
-
 
   if (indicator == "RSI") {
     if (!document.getElementById("time").value)
@@ -593,17 +617,52 @@ function renderConfigureStrategy() {
   tbody.innerHTML = "";
   strategies.forEach(strategy => {
     let row = document.createElement("tr");
-
-    let periodInfo = strategy.indicator === "CrossOver" ? `CrossOver (${strategy.fast_period}/${strategy.slow_period})`
-      : `RSI (${strategy.rsi_period})`;
+    let periodInfo = strategy.indicator === "CrossOver" ? `CrossOver (${strategy.fast_period}/${strategy.slow_period})`:`RSI (${strategy.rsi_period})`;
+    
     row.innerHTML = `
       <td>${strategy.name}</td>
       <td>${strategy.instrument}</td>
       <td>${periodInfo}</td>
-      <td>${strategy.status}</td>`;
+      <td>${strategy.status}</td>
+      <td> <button type="button" onclick="editStrategy('${strategy.id}')" style="padding: 4px 10px; font-size: 0.8rem;">Edit</button>
+      </td>`;
     tbody.appendChild(row);
   });
 }
+
+function editStrategy(id)
+{
+  let strategies = getStrategy();
+  let strategy = strategies.find(s => s.id === id);
+  if (!strategy) return;
+
+  editingStrategyId = id;
+
+  // Fill core fields
+  document.getElementById("name").value = strategy.name || "";
+  document.getElementById("instrument").value = strategy.instrument || "";
+  document.getElementById("indicator").value = strategy.indicator || "";
+
+  // Display correct form fields
+  toggleIndicatorFields();
+
+  // Fill indicator specific fields
+  if (strategy.indicator === "RSI") {
+    document.getElementById("time").value = strategy.time_frame || "";
+    document.getElementById("rsi-period").value = strategy.rsi_period || "";
+    document.getElementById("over-bought").value = strategy.over_bought || "";
+    document.getElementById("over-sold").value = strategy.over_sold || "";
+  } else if (strategy.indicator === "CrossOver") {
+    document.getElementById("crossover-time").value = strategy.time_frame || "";
+    document.getElementById("fast-period").value = strategy.fast_period || "";
+    document.getElementById("slow-period").value = strategy.slow_period || "";
+  }
+
+  // Change button label
+  let submitBtn = document.querySelector("#strategy-form .btn-primary");
+  if (submitBtn) submitBtn.innerText = "Update Strategy";
+}
+
 
 function seedMockStrategies() {
   if (getStrategy().length === 0) {

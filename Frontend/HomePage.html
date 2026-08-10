@@ -19,11 +19,11 @@
                 </div>
                 <nav class="nav-menu">
                     <ul>
-                        <li><a href="#" id="nav-dashboard">Dashboard</a></li>
-                        <li><a href="#" id="nav-instruments">Trading Instruments</a></li>
-                        <li><a href="#" id="nav-strategy">Configure Strategy</a></li>
-                        <li><a href="#" id="nav-testing">Forward Testing</a></li>
-                        <li><a href="#" id="nav-trade-history">Trade History</a></li>
+                        <li id="nav-dashboard">Dashboard</li>
+                        <li id="nav-instruments">Trading Instruments</li>
+                        <li id="nav-strategy">Configure Strategy</li>
+                        <li id="nav-testing">Forward Testing</li>
+                        <li id="nav-trade-history">Trade History</li>
                     </ul>
                     <div id="button">
                         <button id="trade" type="button">Start Trade</button>
@@ -135,10 +135,6 @@
                                             <label for="instrument">Instrument</label>
                                             <input type="text" id="instrument" placeholder="e.g. BTC/USDT">
                                         </div>
-                                        <div class="field-group">
-                                            <label for="position-size">Position Size</label>
-                                            <input type="number" id="position-size" placeholder="1.0">
-                                        </div>
                                     </div>
                                 </div>
 
@@ -211,6 +207,7 @@
                                         <th>Instrument</th>
                                         <th>Indicator Period</th>
                                         <th>Status</th>
+                                        <th>Update</th>
                                     </tr>
                                 </thead>
                                 <tbody id="strategy-table-body"></tbody>

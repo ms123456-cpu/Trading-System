@@ -74,9 +74,9 @@ nav ul li
     border-bottom: 1px solid rgba(0, 0, 0, 0.5);
 }
 
-nav ul li:hover { background-color: lemonchiffon; }
+nav ul li:hover { background-color: lemonchiffon; cursor: pointer;}
 nav ul li.active { background-color: #ffe680; border-left: 4px solid #333; }
-ul li a { color:black; text-decoration:none; display: block; font-weight:500; }
+ul li { color:black; text-decoration:none; display: block; font-weight:500; }
 
 #button 
 { 
