@@ -251,6 +251,7 @@ function updatePriceLabel() {
     priceLabel.innerText = "Market Price";
     priceInput.placeholder = "Auto-filled at execution";
 
+    let symbol = document.getElementById("symbol").value;
     let prices = getPriceData(symbol);
     if (prices.length > 0) { priceInput.value = prices[prices.length - 1]; }
     else {
