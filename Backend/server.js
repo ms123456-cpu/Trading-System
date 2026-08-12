@@ -2,16 +2,18 @@ require('dotenv').config();
 const cors = require('cors');
 const db = require('./config/db');
 const express = require('express');
-const authRoutes = require('./routes/authRoutes');
 const cookieParser = require('cookie-parser');
+const authRoutes = require('./routes/authRoutes');
+const errorHandler = require('./middleware/errorMiddleware');
 
+// 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
 // Global Middleware
 app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
+app.use(errorHandler);
 
 // Route Middleware
 app.use('/api/auth', authRoutes);
@@ -30,4 +32,4 @@ async function testDbConnection()
 }
 
 testDbConnection();
-app.listen(PORT, () => console.log(`Server listening at http://localhost:${PORT}`));
+app.listen(5000, () => console.log('Server running on port 5000'));
