@@ -6,7 +6,6 @@ const cookieParser = require('cookie-parser');
 const authRoutes = require('./routes/authRoutes');
 const errorHandler = require('./middleware/errorMiddleware');
 
-// 
 const app = express();
 
 // Global Middleware

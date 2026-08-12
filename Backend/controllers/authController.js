@@ -5,11 +5,11 @@ const asyncHandler = require('../utils/asyncHandler');
 
 // GENERATE Tokens
 const generateAccessToken = (userId) => {
-    return jwt.sign({id: userId}, process.env.JWT_SECRET, {expiresIn: '2m'});
+    return jwt.sign({id: userId}, process.env.JWT_SECRET, {expiresIn: '10m'});
 };
 
 const generateRefreshToken = (userId) => {
-    return jwt.sign({id: userId}, process.env.REFRESH_SECRET, {expiresIn: '1d'});
+    return jwt.sign({id: userId}, process.env.REFRESH_SECRET, {expiresIn: '3d'});
 };
 
 // REGISTER: creates the user without returning a token
