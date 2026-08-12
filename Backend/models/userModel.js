@@ -9,6 +9,16 @@ const User = {
         const [result] = await db.query('INSERT INTO users(username, password_hash) VALUES(?, ?)', 
         [username, passwordHash]);
         return result.insertId;
+    },
+    async saveRefreshToken(userId, token) {
+        await db.query('UPDATE users SET refresh_token = ? WHERE id = ?', [token, userId]);
+    },
+    async findByRefreshToken(token) {
+        const [rows] = await db.query('SELECT * FROM users WHERE refresh_token = ?', [token]);
+        return rows[0] || null;
+    },
+    async removeRefreshToken(userId) {
+        await db.query('UPDATE users SET refresh_token = NULL WHERE id = ?', [userId]);
     }
 };
 

@@ -3,17 +3,20 @@ const cors = require('cors');
 const db = require('./config/db');
 const express = require('express');
 const authRoutes = require('./routes/authRoutes');
+const cookieParser = require('cookie-parser');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Global Middleware
 app.use(cors());
 app.use(express.json());
+app.use(cookieParser());
 
 // Route Middleware
 app.use('/api/auth', authRoutes);
 
-// check database connection
+// Test database connection
 async function testDbConnection()
 {
     try {
