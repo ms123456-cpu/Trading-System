@@ -11,14 +11,14 @@ const User = {
         return result.insertId;
     },
     async saveRefreshToken(userId, token) {
-        await db.query('UPDATE users SET refresh_token = ? WHERE id = ?', [token, userId]);
+        await db.query('UPDATE users SET refresh_token = ? WHERE User_ID = ?', [token, userId]);
     },
     async findByRefreshToken(token) {
         const [rows] = await db.query('SELECT * FROM users WHERE refresh_token = ?', [token]);
         return rows[0] || null;
     },
     async removeRefreshToken(userId) {
-        await db.query('UPDATE users SET refresh_token = NULL WHERE id = ?', [userId]);
+        await db.query('UPDATE users SET refresh_token = NULL WHERE User_ID = ?', [userId]);
     }
 };
 

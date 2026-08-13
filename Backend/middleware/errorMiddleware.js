@@ -1,5 +1,6 @@
+
 const errorHandler = (err, req, res, next) => {
-    if(!error) return next();
+    if(!err) return next();
 
     console.error('Error Logged:', err.stack || err.message);
     
@@ -7,7 +8,7 @@ const errorHandler = (err, req, res, next) => {
     
     res.status(statusCode).json({
         error: err.message || 'Internal Server Error',
-        ...(process.env.NODE_ENV !== 'production' && {stack: error.stack})
+        ...(process.env.NODE_ENV !== 'production' && {stack: err.stack})
     });
 };
 module.exports = errorHandler;
