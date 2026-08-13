@@ -33,7 +33,6 @@ async function check(event)
             localStorage.setItem("username", usernameValue);
             if(data.token) localStorage.setItem("token", data.token);
 
-            alert(data.message);
             window.location.href = "HomePage.html";
         }
         else {

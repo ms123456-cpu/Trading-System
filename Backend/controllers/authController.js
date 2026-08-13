@@ -56,7 +56,7 @@ exports.login = asyncHandler(async (req, res) => {
         maxAge: 24 * 60 * 60 * 1000
     });
 
-    return res.json({ message:'Authentication Successful!', accessToken, token: accessToken });
+    return res.json({ accessToken, token: accessToken });
 });
 
 exports.refreshToken = asyncHandler(async (req, res) => {

@@ -1,4 +1,13 @@
-5
+
+/* ------ CONNECTION ------ */
+function getAuthHeaders() {
+  const token = localStorage.getItem("token") || localStorage.getItem("accessToken");
+  return {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${token}`
+  };
+}
+
 /* ------ INITIALIZATION ------ */
 
 let name = localStorage.getItem("username");
