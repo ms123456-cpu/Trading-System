@@ -1,7 +1,7 @@
 const db = require('../config/db');
 
 const Wallet = {
-    async create(userId, initialBalance = 100000.00) {
+    async create(userId, initialBalance = 0.00) {
         const [result] = await db.query('INSERT INTO Wallets (User_ID, balance) VALUES(?, ?)', 
         [userId, initialBalance]);
         return result.insertId;

@@ -112,12 +112,12 @@ if (strategyLink) {
   });
 }
 
-let instrumentLink = document.getElementById('nav-instruments');
-if (instrumentLink) {
-  instrumentLink.addEventListener("click", function (e) {
+let holdingLink = document.getElementById('nav-holdings');
+if (holdingLink) {
+  holdingLink.addEventListener("click", function (e) {
     e.preventDefault();
     setActiveNav(this);
-    showInstruments();
+    showHoldings();
   });
 }
 
@@ -304,7 +304,7 @@ function validateOrder() {
 
 /* ---------- PORTFOLIO ---------- */
 function calculatePortfolioStats() {
-  const INITIAL_BALANCE = 100000; // Starting virtual cash balance
+  const INITIAL_BALANCE = 0; // Starting virtual cash balance
 
   let realOrders = getRealOrders();
   let tradeHistory = JSON.parse(localStorage.getItem("tradeHistory")) || [];
@@ -384,13 +384,13 @@ function renderDashboard() {
 
 /* --------- TRADING INSTRUMENTS ------------- */
 
-function showInstruments() {
-  showView('instruments-section');
-  renderInstruments();
+function showHoldings() {
+  showView('holdings-section');
+  renderHoldings();
 }
 
-function renderInstruments() {
-  let tbody = document.getElementById("instruments-table-body");
+function renderHoldings() {
+  let tbody = document.getElementById("holdings-table-body");
   if (!tbody) return;
   tbody.innerHTML = "";
 

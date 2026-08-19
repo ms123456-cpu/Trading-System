@@ -56,7 +56,7 @@ CREATE TABLE trades (
     order_type VARCHAR(20) NOT NULL,
     is_live BOOLEAN DEFAULT FALSE,
     placed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status ENUM('Filled', 'Pending', 'Cancelled') DEFAULT 'Pending',
+    status ENUM('Filled', 'Pending', 'Cancelled') DEFAULT 'Filled',
     FOREIGN KEY (User_ID) REFERENCES users(User_ID) ON DELETE CASCADE,
     FOREIGN KEY (Strat_ID) REFERENCES strategies(Strat_ID) ON DELETE SET NULL
 );
